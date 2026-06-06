@@ -145,6 +145,149 @@ h1.part-title {
   margin: 0;
 }
 
+.addition-demo {
+  margin-top: 24px;
+}
+
+.addition-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-bottom: 16px;
+  border: 2px solid #000;
+}
+
+.addition-mode {
+  min-height: 42px;
+  border: 0;
+  border-right: 2px solid #000;
+  border-radius: 0;
+  padding: 9px 14px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.addition-mode:last-child {
+  border-right: 0;
+}
+
+.addition-mode.is-active {
+  background: #000;
+  color: #fff;
+}
+
+.addition-mode:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+  position: relative;
+  z-index: 1;
+}
+
+.addition-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.42fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.addition-plot {
+  min-width: 0;
+}
+
+.addition-plot svg {
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+}
+
+.addition-readout {
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+  padding: 18px 0;
+}
+
+.addition-readout h4 {
+  margin: 6px 0 12px;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.addition-readout p {
+  margin-bottom: 14px;
+}
+
+.small-formula {
+  padding: 12px;
+}
+
+.addition-readout dl {
+  margin: 0;
+  border-top: 1px solid #000;
+  padding-top: 12px;
+}
+
+.addition-readout dl div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.addition-readout dt {
+  color: #555;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.addition-readout dd {
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.addition-helper-line {
+  fill: none;
+  stroke: #000;
+  stroke-dasharray: 10 8;
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+.addition-point circle {
+  stroke: #000;
+  stroke-width: 2;
+}
+
+.addition-point-input circle {
+  fill: #000;
+}
+
+.addition-point-input {
+  cursor: grab;
+}
+
+.addition-point-input:active {
+  cursor: grabbing;
+}
+
+.addition-point-third circle {
+  fill: #fff;
+}
+
+.addition-point-result circle {
+  fill: #fff;
+  stroke-width: 3;
+}
+
+.addition-point text {
+  fill: #000;
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .interactive-panel {
   position: sticky;
   top: 24px;
@@ -374,6 +517,10 @@ h1.part-title {
   .interactive-panel {
     position: static;
   }
+
+  .addition-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 560px) {
@@ -403,6 +550,21 @@ h1.part-title {
 
   .controls-row {
     grid-template-columns: 1fr;
+  }
+
+  .addition-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .addition-mode {
+    border-right: 0;
+    border-bottom: 2px solid #000;
+    text-align: left;
+  }
+
+  .addition-mode:last-child {
+    border-bottom: 0;
   }
 
   .formula-block,

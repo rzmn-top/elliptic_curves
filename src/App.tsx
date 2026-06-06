@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
+import { AdditionPlot } from './components/AdditionPlot';
 import { CurvePlot } from './components/CurvePlot';
 import {
   type CurveParams,
@@ -115,7 +116,7 @@ export default function App() {
           <section className="text-section" aria-labelledby="definition-title">
             <h2 id="definition-title">Базовая форма</h2>
             <p>
-              В короткой форме Вейерштрасса кривая над <InlineMath math="\mathbb{R}" /> задается
+              В короткой форме кривая над <InlineMath math="\mathbb{R}" /> задается
               уравнением:
             </p>
             <div className="formula-block">
@@ -126,8 +127,10 @@ export default function App() {
           <section className="text-section" aria-labelledby="smoothness-title">
             <h2 id="smoothness-title">Условие гладкости</h2>
             <p>
-              Для эллиптической кривой исключают случаи, где появляется излом,
-              cusp или самопересечение. В этой форме условие записывается так:
+              Гладкая кривая - это кривая без особых точек: в каждой ее точке
+              есть корректно определенная касательная. Для эллиптической кривой
+              исключают случаи, где появляется излом, обрыв или самопересечение.
+              В этой форме условие записывается так:
             </p>
             <div className="formula-block">
               <BlockMath math="4a^3 + 27b^2 \ne 0" />
@@ -256,9 +259,53 @@ export default function App() {
             />
           </div>
 
-          <p>
-            Дальше определим сложение геометрически.
-          </p>
+          <section className="article-subsection" aria-labelledby="geometric-addition-title">
+            <h3 id="geometric-addition-title">Геометрическое сложение</h3>
+            <p>
+              Сложение определяют через прямую, которая пересекает кривую.
+              Полученную третью точку отражают относительно оси <InlineMath math="x" />.
+            </p>
+
+            <ul className="axiom-list">
+              <li>
+                <InlineMath math="P + 0 = P" /> и <InlineMath math="0 + P = P" />.
+              </li>
+              <li>
+                Если <InlineMath math="Q = -P" />, то <InlineMath math="P + (-P) = 0" />.
+              </li>
+              <li>
+                Если <InlineMath math="P \ne Q" />, прямая через <InlineMath math="P" /> и{' '}
+                <InlineMath math="Q" /> пересекает кривую в точке <InlineMath math="S" />, и{' '}
+                <InlineMath math="P + Q = -S" />.
+              </li>
+              <li>
+                Если <InlineMath math="P = Q" /> и <InlineMath math="y_P \ne 0" />, используется
+                касательная: <InlineMath math="2P = -S" />.
+              </li>
+              <li>
+                Если <InlineMath math="P = Q" /> и <InlineMath math="y_P = 0" />, касательная
+                вертикальна, поэтому <InlineMath math="2P = 0" />.
+              </li>
+            </ul>
+
+            <p>
+              Четвертая точка на той же прямой не появляется. Если прямая не
+              вертикальна, ее можно записать как <InlineMath math="y = mx + c" />.
+              Подстановка в уравнение кривой дает кубическое уравнение по{' '}
+              <InlineMath math="x" />:
+            </p>
+            <div className="formula-block">
+              <BlockMath math="(mx + c)^2 = x^3 + ax + b" />
+            </div>
+            <p>
+              У кубического уравнения не больше трех корней, если считать касание
+              как повторное пересечение. Вертикальная прямая дает не больше двух
+              конечных точек, а недостающая третья точка учитывается как{' '}
+              <InlineMath math="0" />.
+            </p>
+
+            <AdditionPlot />
+          </section>
         </section>
       </section>
     </main>

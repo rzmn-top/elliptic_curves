@@ -2,6 +2,31 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from './App';
 
+function getAdditionSvg(container: HTMLElement): SVGSVGElement {
+  return container.querySelector('svg[aria-labelledby="addition-plot-title addition-plot-description"]') as SVGSVGElement;
+}
+
+function mockAdditionSvgBounds(svg: SVGSVGElement) {
+  svg.getBoundingClientRect = () =>
+    ({
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 760,
+      bottom: 500,
+      width: 760,
+      height: 500,
+      toJSON: () => ''
+    }) as DOMRect;
+}
+
+function dragPoint(svg: SVGSVGElement, from: { x: number; y: number }, to: { x: number; y: number }) {
+  fireEvent.pointerDown(svg, { clientX: from.x, clientY: from.y, pointerId: 1 });
+  fireEvent.pointerMove(svg, { clientX: to.x, clientY: to.y, pointerId: 1 });
+  fireEvent.pointerUp(svg, { clientX: to.x, clientY: to.y, pointerId: 1 });
+}
+
 describe('App', () => {
   it('updates the rendered formula and curve path when parameters change', () => {
     const { container } = render(<App />);
@@ -36,6 +61,12 @@ describe('App', () => {
     expect(container.querySelector('.katex-mathml')).toBeInTheDocument();
   });
 
+  it('renders the smoothness definition', () => {
+    render(<App />);
+
+    expect(screen.getByText(/Гладкая кривая - это кривая без особых точек/i)).toBeInTheDocument();
+  });
+
   it('renders the second part about the abelian group and final point set', () => {
     const { container } = render(<App />);
     const groupHeading = screen.getByRole('heading', { name: 'От точек к группе' });
@@ -56,5 +87,90 @@ describe('App', () => {
     expect(texAnnotations.some((text) => text.includes('a + b = b + a'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('P + Q + R = 0'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('E(\\mathbb{R})'))).toBe(true);
+  });
+
+  it('renders the geometric addition explanation and switches demo modes', () => {
+    const { container } = render(<App />);
+    const texAnnotations = () =>
+      Array.from(container.querySelectorAll('annotation[encoding="application/x-tex"]')).map(
+        (node) => node.textContent ?? ''
+      );
+
+    expect(screen.queryByText(/Дальше определим сложение геометрически/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Геометрическое сложение' })).toBeInTheDocument();
+    expect(screen.getByText(/У кубического уравнения не больше трех корней/i)).toBeInTheDocument();
+    expect(texAnnotations().some((text) => text.includes('P + Q = -S'))).toBe(true);
+    expect(texAnnotations().some((text) => text.includes('2P = -S'))).toBe(true);
+    expect(texAnnotations().some((text) => text.includes('P + (-P) = 0'))).toBe(true);
+
+    const tangentButton = screen.getByRole('button', { name: 'P = Q' });
+    fireEvent.click(tangentButton);
+
+    expect(tangentButton).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('addition-formula')).toHaveTextContent('2P = -S');
+
+    const inverseButton = screen.getByRole('button', { name: 'P + (-P)' });
+    fireEvent.click(inverseButton);
+
+    expect(inverseButton).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('addition-formula')).toHaveTextContent('P + (-P) = 0');
+    expect(screen.getByText('Результат').nextElementSibling).toHaveTextContent('0');
+    expect(container.querySelector('.addition-selected-points')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Активная точка для графика' })).not.toBeInTheDocument();
+  });
+
+  it('updates either point independently while dragging in the P + Q mode', () => {
+    const { container } = render(<App />);
+    const svg = getAdditionSvg(container);
+    const initialResult = screen.getByTestId('addition-result').textContent;
+
+    mockAdditionSvgBounds(svg);
+    dragPoint(svg, { x: 548, y: 179 }, { x: 610, y: 140 });
+
+    expect(screen.getByTestId('addition-result')).not.toHaveTextContent(initialResult ?? '');
+    expect(screen.getByTestId('addition-formula')).toHaveTextContent('P + Q = -S');
+    expect(screen.getByTestId('addition-point-p')).toBeInTheDocument();
+    expect(screen.getByTestId('addition-point-q')).toBeInTheDocument();
+  });
+
+  it('keeps P and Q equal while dragging in the P = Q mode', () => {
+    const { container } = render(<App />);
+    const svg = getAdditionSvg(container);
+
+    mockAdditionSvgBounds(svg);
+    fireEvent.click(screen.getByRole('button', { name: 'P = Q' }));
+    dragPoint(svg, { x: 394, y: 179 }, { x: 470, y: 130 });
+
+    expect(screen.getByTestId('addition-formula')).toHaveTextContent('2P = -S');
+    expect(screen.getByTestId('addition-point-p')).toBeInTheDocument();
+    expect(screen.queryByTestId('addition-point-q')).not.toBeInTheDocument();
+  });
+
+  it('keeps inverse points paired while dragging in the P + (-P) mode', () => {
+    const { container } = render(<App />);
+    const svg = getAdditionSvg(container);
+
+    mockAdditionSvgBounds(svg);
+    fireEvent.click(screen.getByRole('button', { name: 'P + (-P)' }));
+    dragPoint(svg, { x: 394, y: 305 }, { x: 470, y: 320 });
+
+    expect(screen.getByTestId('addition-formula')).toHaveTextContent('P + (-P) = 0');
+    expect(screen.getByTestId('addition-result')).toHaveTextContent('0');
+    expect(screen.getByTestId('addition-point-p')).toBeInTheDocument();
+    expect(screen.getByTestId('addition-point-q')).toBeInTheDocument();
+  });
+
+  it('does not update the selected addition point from a plain SVG click', () => {
+    const { container } = render(<App />);
+    const svg = getAdditionSvg(container);
+    const initialResult = screen.getByTestId('addition-result').textContent;
+
+    mockAdditionSvgBounds(svg);
+
+    fireEvent.click(svg, { clientX: 520, clientY: 140 });
+    fireEvent.pointerDown(svg, { clientX: 548, clientY: 179, pointerId: 1 });
+    fireEvent.pointerUp(svg, { clientX: 548, clientY: 179, pointerId: 1 });
+
+    expect(screen.getByTestId('addition-result')).toHaveTextContent(initialResult ?? '');
   });
 });
