@@ -1,0 +1,201 @@
+import { useMemo, useState } from 'react';
+import { BlockMath, InlineMath } from 'react-katex';
+import { CurvePlot } from './components/CurvePlot';
+import {
+  type CurveParams,
+  getDiscriminantLikeValue,
+  isSingular
+} from './lib/ellipticCurve';
+
+const PARAM_MIN = -10;
+const PARAM_MAX = 10;
+
+type ParameterSliderProps = {
+  id: 'a' | 'b';
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+};
+
+function clampParameter(value: number): number {
+  return Math.min(PARAM_MAX, Math.max(PARAM_MIN, value));
+}
+
+function formatNumber(value: number): string {
+  if (Object.is(value, -0)) {
+    return '0';
+  }
+
+  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function formatSignedTerm(value: number, variable: string): string {
+  if (Math.abs(value) < 1e-10) {
+    return '';
+  }
+
+  const sign = value < 0 ? '-' : '+';
+  const absoluteValue = Math.abs(value);
+  const coefficient = Math.abs(absoluteValue - 1) < 1e-10 ? '' : formatNumber(absoluteValue);
+
+  return `${sign} ${coefficient}${variable}`;
+}
+
+function formatSignedConstant(value: number): string {
+  if (Math.abs(value) < 1e-10) {
+    return '';
+  }
+
+  return `${value < 0 ? '-' : '+'} ${formatNumber(Math.abs(value))}`;
+}
+
+function createFormulaTex({ a, b }: CurveParams): string {
+  return `y^2 = x^3 ${formatSignedTerm(a, 'x')} ${formatSignedConstant(b)}`.trim();
+}
+
+function ParameterSlider({ id, label, value, onChange }: ParameterSliderProps) {
+  return (
+    <div className="parameter-field">
+      <div className="parameter-heading">
+        <label htmlFor={`${id}-slider`}>{label}</label>
+        <output htmlFor={`${id}-slider`} aria-label={`Значение ${label}`}>
+          {formatNumber(value)}
+        </output>
+      </div>
+      <input
+        id={`${id}-slider`}
+        name={id}
+        type="range"
+        min={PARAM_MIN}
+        max={PARAM_MAX}
+        step="0.1"
+        value={value}
+        onChange={(event) => {
+          const nextValue = Number(event.currentTarget.value);
+
+          if (Number.isFinite(nextValue)) {
+            onChange(nextValue);
+          }
+        }}
+      />
+      <div className="slider-scale" aria-hidden="true">
+        <span>{PARAM_MIN}</span>
+        <span>0</span>
+        <span>{PARAM_MAX}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [params, setParams] = useState<CurveParams>({ a: -1, b: 1 });
+  const discriminantLikeValue = useMemo(() => getDiscriminantLikeValue(params), [params]);
+  const singular = useMemo(() => isSingular(params), [params]);
+  const currentFormula = useMemo(() => createFormulaTex(params), [params]);
+
+  const updateParam = (name: keyof CurveParams, value: number) => {
+    setParams((currentParams) => ({
+      ...currentParams,
+      [name]: clampParameter(value)
+    }));
+  };
+
+  return (
+    <main className="page-shell">
+      <section className="lesson-grid" aria-labelledby="page-title">
+        <article className="lesson-copy">
+          <p className="section-kicker">ECC, шаг 1</p>
+          <h1 id="page-title">Эллиптическая кривая над вещественными числами</h1>
+          <p className="lead">
+            В криптографии эллиптическая кривая начинается не с шифрования, а с
+            геометрии: мы задаем множество точек на плоскости и позже превращаем
+            его в алгебраическую группу.
+          </p>
+
+          <section className="text-section" aria-labelledby="definition-title">
+            <h2 id="definition-title">Базовая форма</h2>
+            <p>
+              В короткой форме Вейерштрасса кривая над <InlineMath math="\mathbb{R}" /> задается
+              уравнением:
+            </p>
+            <div className="formula-block">
+              <BlockMath math="y^2 = x^3 + ax + b" />
+            </div>
+          </section>
+
+          <section className="text-section" aria-labelledby="smoothness-title">
+            <h2 id="smoothness-title">Условие гладкости</h2>
+            <p>
+              Для эллиптической кривой исключают случаи, где появляется излом,
+              cusp или самопересечение. В этой форме условие записывается так:
+            </p>
+            <div className="formula-block">
+              <BlockMath math="4a^3 + 27b^2 \ne 0" />
+            </div>
+          </section>
+
+          <section className="text-section" aria-labelledby="symmetry-title">
+            <h2 id="symmetry-title">Симметрия</h2>
+            <p>
+              Так как слева стоит <InlineMath math="y^2" />, каждая вещественная точка
+              <InlineMath math="(x, y)" /> отражается в точку <InlineMath math="(x, -y)" />.
+              Поэтому кривая симметрична относительно оси <InlineMath math="x" />.
+            </p>
+          </section>
+        </article>
+
+        <aside className="interactive-panel" aria-label="Интерактивная настройка кривой">
+          <div className="panel-header">
+            <div>
+              <p className="panel-label">Параметры</p>
+              <h2>Форма кривой</h2>
+            </div>
+            <p className="range-note">-10..10, шаг 0.1</p>
+          </div>
+
+          <div className="controls-row">
+            <ParameterSlider
+              id="a"
+              label="a"
+              value={params.a}
+              onChange={(value) => updateParam('a', value)}
+            />
+            <ParameterSlider
+              id="b"
+              label="b"
+              value={params.b}
+              onChange={(value) => updateParam('b', value)}
+            />
+          </div>
+
+          <div
+            className="current-equation"
+            aria-live="polite"
+            aria-label={`Текущая формула: ${currentFormula}`}
+          >
+            <BlockMath math={currentFormula} />
+          </div>
+
+          <dl className="condition-readout">
+            <div>
+              <dt>Проверка</dt>
+              <dd>
+                <InlineMath math="4a^3 + 27b^2" /> = {formatNumber(discriminantLikeValue)}
+              </dd>
+            </div>
+          </dl>
+
+          {singular ? (
+            <p className="singular-warning" role="alert">
+              Сейчас это сингулярная кривая: условие гладкости нарушено.
+            </p>
+          ) : (
+            <p className="smooth-state">Кривая гладкая для выбранных параметров.</p>
+          )}
+
+          <CurvePlot params={params} />
+        </aside>
+      </section>
+    </main>
+  );
+}
