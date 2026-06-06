@@ -335,6 +335,69 @@ y_3 &= m(x_1 - x_3) - y_1.
           </section>
         </section>
       </section>
+
+      <section className="text-section full-width-section" aria-labelledby="scalar-title">
+        <h2 className="part-title" id="scalar-title">Скалярное умножение</h2>
+
+        <section className="article-subsection" aria-labelledby="scalar-definition-title">
+          <h3 id="scalar-definition-title">Повторение сложения</h3>
+          <p>
+            После того как на точках появилась операция сложения, можно складывать одну
+            и ту же точку с самой собой. Для точки <InlineMath math="P" /> и целого
+            числа <InlineMath math="n" /> запись <InlineMath math="nP = P + P + \dots + P" />{' '}
+            означает повторное сложение точки <InlineMath math="P" />.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+0P &= 0,\\
+1P &= P,\\
+nP &= \sum_{i=1}^{n} P.
+\end{aligned}`}
+            />
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="double-and-add-title">
+          <h3 id="double-and-add-title">Double-and-add</h3>
+          <p>
+            Наивно складывать <InlineMath math="P" /> ровно <InlineMath math="n" /> раз
+            не нужно. Скаляр представляют в двоичном виде, а затем используют
+            повторное удвоение и сложение выбранных слагаемых.
+          </p>
+          <ul className="axiom-list">
+            <li>Представляем скаляр в двоичном виде.</li>
+            <li>
+              Получаем <InlineMath math="2P" />, <InlineMath math="4P" />,{' '}
+              <InlineMath math="8P" /> и следующие степени повторным удвоением.
+            </li>
+            <li>
+              Складываем только те степени, где в двоичной записи скаляра стоит{' '}
+              <InlineMath math="1" />.
+            </li>
+          </ul>
+          <div className="formula-block">
+            <BlockMath math="13 = 1101_2 \quad \Rightarrow \quad 13P = 8P + 4P + P" />
+          </div>
+        </section>
+
+        <section className="article-subsection scalar-takeaway" aria-labelledby="scalar-takeaway-title">
+          <h3 id="scalar-takeaway-title">Асимметрия вычислений</h3>
+          <p>
+            Прямая операция <InlineMath math="P, n \to Q = nP" /> дешевая:
+            double-and-add выполняет ее за <InlineMath math="O(\log n)" />{' '}
+            сложений и удвоений.
+          </p>
+          <p>
+            Обратная операция <InlineMath math="P, Q \to n" /> называется задачей
+            дискретного логарифма и для корректно выбранных кривых и параметров
+            считается вычислительно трудной. Криптографическая ценность
+            эллиптических кривых опирается именно на этот разрыв сложности:
+            скалярное умножение эффективно вычисляется, а восстановление скаляра
+            по <InlineMath math="P" /> и <InlineMath math="Q" /> - нет.
+          </p>
+        </section>
+      </section>
     </main>
   );
 }

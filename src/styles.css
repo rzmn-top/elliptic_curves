@@ -108,6 +108,16 @@ h1.part-title {
   line-height: 1.2;
 }
 
+.scalar-takeaway {
+  max-width: 860px;
+  border-bottom: 2px solid #000;
+  padding-bottom: 18px;
+}
+
+.scalar-takeaway p:last-child {
+  margin-bottom: 0;
+}
+
 .algebra-transition {
   margin-top: 28px;
   border-top: 2px solid #000;

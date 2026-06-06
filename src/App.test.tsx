@@ -89,6 +89,36 @@ describe('App', () => {
     expect(texAnnotations.some((text) => text.includes('E(\\mathbb{R})'))).toBe(true);
   });
 
+  it('renders the third part about scalar multiplication and discrete logarithms', () => {
+    const { container } = render(<App />);
+    const scalarHeading = screen.getByRole('heading', { name: 'Скалярное умножение' });
+    const scalarSection = scalarHeading.closest('section') as HTMLElement;
+    const texAnnotations = Array.from(
+      container.querySelectorAll('annotation[encoding="application/x-tex"]')
+    ).map((node) => node.textContent ?? '');
+
+    expect(scalarHeading).toHaveClass('part-title');
+    expect(scalarSection).toHaveClass('full-width-section');
+    expect(scalarSection.closest('.lesson-grid')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Double-and-add' })).toBeInTheDocument();
+    expect(scalarSection).toHaveTextContent(/двоичном виде/i);
+    expect(scalarSection).toHaveTextContent(/повторное удвоение/i);
+    expect(scalarSection).toHaveTextContent(/двоичной записи скаляра стоит/i);
+    expect(scalarSection).toHaveTextContent(/Прямая операция/i);
+    expect(scalarSection).toHaveTextContent(/дешевая/i);
+    expect(scalarSection).toHaveTextContent(/Обратная операция/i);
+    expect(scalarSection).toHaveTextContent(/задачей дискретного логарифма/i);
+    expect(scalarSection).toHaveTextContent(/корректно выбранных кривых/i);
+    expect(scalarSection).toHaveTextContent(/вычислительно трудной/i);
+    expect(scalarSection).toHaveTextContent(/разрыв сложности/i);
+    expect(scalarSection).toHaveTextContent(/восстановление скаляра/i);
+    expect(scalarSection.querySelector('.scalar-takeaway')).toBeInTheDocument();
+    expect(texAnnotations.some((text) => text.includes('13P = 8P + 4P + P'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('O(\\log n)'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('Q = nP'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('nP &= \\sum_{i=1}^{n} P'))).toBe(true);
+  });
+
   it('renders the geometric addition explanation and switches demo modes', () => {
     const { container } = render(<App />);
     const texAnnotations = () =>
