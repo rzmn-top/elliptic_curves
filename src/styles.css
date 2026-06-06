@@ -108,6 +108,17 @@ h1.part-title {
   line-height: 1.2;
 }
 
+.algebra-transition {
+  margin-top: 28px;
+  border-top: 2px solid #000;
+  padding-top: 20px;
+}
+
+.formula-block.algebra-formulas {
+  width: min(720px, 100%);
+  margin: 18px auto;
+}
+
 .text-section p {
   color: #222;
   font-size: 1rem;
@@ -271,6 +282,11 @@ h1.part-title {
 
 .addition-point-input:active {
   cursor: grabbing;
+}
+
+.addition-plot.is-static .addition-point-input,
+.addition-plot.is-static .addition-point-input:active {
+  cursor: default;
 }
 
 .addition-point-third circle {

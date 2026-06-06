@@ -29,6 +29,7 @@ type PointSelection = {
 
 type DragState = {
   pointKey: PointKey;
+  sign: 1 | -1;
   startClientX: number;
   startClientY: number;
   hasMoved: boolean;
@@ -122,6 +123,7 @@ export function AdditionPlot() {
   const axisX = mapY(0);
   const axisY = mapX(0);
   const samePoint = Math.abs(p.x - q.x) < 1e-9 && Math.abs(p.y - q.y) < 1e-9;
+  const staticMode = mode === 'vertical-tangent';
   const plottedPoints: PlotPoint[] = [
     {
       label: samePoint ? 'P=Q' : 'P',
@@ -213,17 +215,22 @@ export function AdditionPlot() {
     };
   };
 
-  const getSelectionFromSvgCoordinates = ({ x: svgX, y: svgY }: SvgCoordinates): PointSelection => {
+  const getSelectionFromSvgCoordinates = ({ x: svgX }: SvgCoordinates, sign: 1 | -1): PointSelection => {
     const x = clampSelectableX(X_MIN + ((svgX - PADDING.left) / plotWidth) * (X_MAX - X_MIN));
-    const y = Y_MAX - ((svgY - PADDING.top) / plotHeight) * (Y_MAX - Y_MIN);
 
     return {
       x,
-      sign: y < 0 ? -1 : 1
+      sign
     };
   };
 
+  const getSelectionSign = (pointKey: PointKey): 1 | -1 => (pointKey === 'p' ? pSelection.sign : qSelection.sign);
+
   const getClosestInputPoint = ({ x, y }: SvgCoordinates): PointKey | undefined => {
+    if (staticMode) {
+      return undefined;
+    }
+
     const inputPoints = plottedPoints.filter((point): point is PlotPoint & { pointKey: PointKey } =>
       Boolean(point.pointKey)
     );
@@ -240,14 +247,14 @@ export function AdditionPlot() {
     return closest && closest.distance <= DRAG_HIT_RADIUS ? closest.pointKey : undefined;
   };
 
-  const updatePointFromPointer = (event: PointerEvent<SVGSVGElement>, pointKey: PointKey) => {
+  const updatePointFromPointer = (event: PointerEvent<SVGSVGElement>, pointKey: PointKey, sign: 1 | -1) => {
     const coordinates = getSvgCoordinates(event);
 
     if (!coordinates) {
       return;
     }
 
-    setSelectionForDrag(pointKey, getSelectionFromSvgCoordinates(coordinates));
+    setSelectionForDrag(pointKey, getSelectionFromSvgCoordinates(coordinates, sign));
   };
 
   const handlePointerDown = (event: PointerEvent<SVGSVGElement>) => {
@@ -260,6 +267,7 @@ export function AdditionPlot() {
 
     draggingPointRef.current = {
       pointKey,
+      sign: getSelectionSign(pointKey),
       startClientX: event.clientX,
       startClientY: event.clientY,
       hasMoved: false
@@ -284,7 +292,7 @@ export function AdditionPlot() {
     }
 
     dragState.hasMoved = true;
-    updatePointFromPointer(event, dragState.pointKey);
+    updatePointFromPointer(event, dragState.pointKey, dragState.sign);
   };
 
   const handlePointerUp = (event: PointerEvent<SVGSVGElement>) => {
@@ -296,7 +304,7 @@ export function AdditionPlot() {
     }
 
     if (dragState.hasMoved || getPointerDistanceFromStart(event, dragState) >= DRAG_START_THRESHOLD) {
-      updatePointFromPointer(event, dragState.pointKey);
+      updatePointFromPointer(event, dragState.pointKey, dragState.sign);
     }
 
     if ('releasePointerCapture' in event.currentTarget) {
@@ -325,7 +333,10 @@ export function AdditionPlot() {
       </div>
 
       <div className="addition-layout">
-        <figure className="curve-plot addition-plot" aria-label={`Визуализация случая ${demo.title}`}>
+        <figure
+          className={staticMode ? 'curve-plot addition-plot is-static' : 'curve-plot addition-plot'}
+          aria-label={`Визуализация случая ${demo.title}`}
+        >
           <svg
             role="img"
             aria-labelledby="addition-plot-title addition-plot-description"

@@ -284,7 +284,9 @@ export default function App() {
               </li>
               <li>
                 Если <InlineMath math="P = Q" /> и <InlineMath math="y_P = 0" />, касательная
-                вертикальна, поэтому <InlineMath math="2P = 0" />.
+                вертикальна. Третьей конечной точки нет: ее роль играет{' '}
+                бесконечно удаленная точка <InlineMath math="0" />, поэтому{' '}
+                <InlineMath math="2P = 0" />.
               </li>
             </ul>
 
@@ -305,6 +307,31 @@ export default function App() {
             </p>
 
             <AdditionPlot />
+
+            <section className="article-subsection algebra-transition" aria-labelledby="algebra-transition-title">
+              <h3 id="algebra-transition-title">От геометрии к алгебре</h3>
+              <p>
+                Геометрическое правило напрямую превращается в список
+                операций над координатами: найти наклон прямой, вычислить
+                третью точку пересечения и отразить ее.
+              </p>
+              <div className="formula-block algebra-formulas">
+                <BlockMath
+                  math={String.raw`\begin{aligned}
+m &= \frac{y_2 - y_1}{x_2 - x_1}, && P \ne Q,\\
+m &= \frac{3x_1^2 + a}{2y_1}, && P = Q,\\
+x_3 &= m^2 - x_1 - x_2,\\
+y_3 &= m(x_1 - x_3) - y_1.
+\end{aligned}`}
+                />
+              </div>
+              <p>
+                Поэтому сложение точек сводится к сложению, вычитанию,
+                умножению, делению и возведению в квадрат. Вертикальные случаи
+                обрабатываются отдельно: <InlineMath math="P + (-P) = 0" /> и{' '}
+                <InlineMath math="2P = 0" /> при <InlineMath math="y_P = 0" />.
+              </p>
+            </section>
           </section>
         </section>
       </section>

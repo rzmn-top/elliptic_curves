@@ -158,7 +158,8 @@ export function getAdditionConstruction(
   if (samePoint && Math.abs(p.y) <= epsilon) {
     return {
       title: 'P = Q, y = 0',
-      description: 'Касательная вертикальна, поэтому удвоение точки дает 0.',
+      description:
+        'Касательная вертикальна: третьей конечной точки нет, ее роль играет бесконечно удаленная точка 0.',
       formula: '2P = 0',
       params,
       points: { p, q, result },
@@ -277,7 +278,8 @@ export function getAdditionDemo(mode: AdditionDemoMode): AdditionDemo {
       return {
         mode,
         title: 'P = Q, y = 0',
-        description: 'Если касательная вертикальна, удвоение точки дает 0.',
+        description:
+          'Касательная вертикальна: третьей конечной точки нет, ее роль играет бесконечно удаленная точка 0.',
         formula: '2P = 0',
         params,
         points: {

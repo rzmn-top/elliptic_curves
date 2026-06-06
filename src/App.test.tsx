@@ -99,9 +99,15 @@ describe('App', () => {
     expect(screen.queryByText(/Дальше определим сложение геометрически/i)).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Геометрическое сложение' })).toBeInTheDocument();
     expect(screen.getByText(/У кубического уравнения не больше трех корней/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'От геометрии к алгебре' })).toBeInTheDocument();
+    expect(screen.getByText(/превращается в список операций над координатами/i)).toBeInTheDocument();
+    expect(screen.getByText(/сложению, вычитанию, умножению, делению/i)).toBeInTheDocument();
+    expect(container.querySelector('.formula-block.algebra-formulas')).toBeInTheDocument();
     expect(texAnnotations().some((text) => text.includes('P + Q = -S'))).toBe(true);
     expect(texAnnotations().some((text) => text.includes('2P = -S'))).toBe(true);
     expect(texAnnotations().some((text) => text.includes('P + (-P) = 0'))).toBe(true);
+    expect(texAnnotations().some((text) => text.includes('\\frac{y_2 - y_1}{x_2 - x_1}'))).toBe(true);
+    expect(texAnnotations().some((text) => text.includes('x_3 &= m^2 - x_1 - x_2'))).toBe(true);
 
     const tangentButton = screen.getByRole('button', { name: 'P = Q' });
     fireEvent.click(tangentButton);
@@ -133,6 +139,18 @@ describe('App', () => {
     expect(screen.getByTestId('addition-point-q')).toBeInTheDocument();
   });
 
+  it('keeps the dragged point on its original branch near y = 0', () => {
+    const { container } = render(<App />);
+    const svg = getAdditionSvg(container);
+
+    mockAdditionSvgBounds(svg);
+    dragPoint(svg, { x: 548, y: 179 }, { x: 610, y: 260 });
+
+    const qCircle = screen.getByTestId('addition-point-q').querySelector('circle') as SVGCircleElement;
+
+    expect(Number(qCircle.getAttribute('cy'))).toBeLessThan(242);
+  });
+
   it('keeps P and Q equal while dragging in the P = Q mode', () => {
     const { container } = render(<App />);
     const svg = getAdditionSvg(container);
@@ -158,6 +176,18 @@ describe('App', () => {
     expect(screen.getByTestId('addition-result')).toHaveTextContent('0');
     expect(screen.getByTestId('addition-point-p')).toBeInTheDocument();
     expect(screen.getByTestId('addition-point-q')).toBeInTheDocument();
+  });
+
+  it('keeps the P = Q, y = 0 mode non-interactive', () => {
+    const { container } = render(<App />);
+    const svg = getAdditionSvg(container);
+
+    mockAdditionSvgBounds(svg);
+    fireEvent.click(screen.getByRole('button', { name: 'P = Q, y = 0' }));
+    dragPoint(svg, { x: 190, y: 242 }, { x: 470, y: 130 });
+
+    expect(screen.getByTestId('addition-formula')).toHaveTextContent('2P = 0');
+    expect(screen.getByTestId('addition-result')).toHaveTextContent('0');
   });
 
   it('does not update the selected addition point from a plain SVG click', () => {
