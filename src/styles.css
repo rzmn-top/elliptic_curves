@@ -60,12 +60,16 @@ p {
   margin-top: 0;
 }
 
-h1 {
+.part-title {
   max-width: 780px;
   margin-bottom: 20px;
-  font-size: clamp(2.1rem, 5vw, 4.5rem);
-  line-height: 0.96;
+  font-size: clamp(1.85rem, 3vw, 3rem);
+  line-height: 1.05;
   font-weight: 800;
+}
+
+h1.part-title {
+  margin-top: 0;
 }
 
 .lead {
@@ -82,10 +86,25 @@ h1 {
   margin-top: 28px;
 }
 
-.text-section h2,
+.full-width-section {
+  width: 100%;
+  margin-top: 48px;
+}
+
+.text-section h2:not(.part-title),
 .panel-header h2 {
   margin-bottom: 12px;
   font-size: 1.08rem;
+  line-height: 1.2;
+}
+
+.article-subsection {
+  margin-top: 28px;
+}
+
+.article-subsection h3 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
   line-height: 1.2;
 }
 
@@ -93,6 +112,20 @@ h1 {
   color: #222;
   font-size: 1rem;
   line-height: 1.68;
+}
+
+.axiom-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding-left: 20px;
+  color: #222;
+  line-height: 1.55;
+}
+
+.axiom-list li::marker {
+  color: #000;
+  font-weight: 800;
 }
 
 .formula-block,
@@ -349,9 +382,9 @@ h1 {
     padding-bottom: 36px;
   }
 
-  h1 {
-    font-size: 2.35rem;
-    line-height: 1;
+  .part-title {
+    font-size: 2rem;
+    line-height: 1.05;
   }
 
   .interactive-panel {

@@ -105,7 +105,7 @@ export default function App() {
       <section className="lesson-grid" aria-labelledby="page-title">
         <article className="lesson-copy">
           <p className="section-kicker">ECC, шаг 1</p>
-          <h1 id="page-title">Эллиптическая кривая над вещественными числами</h1>
+          <h1 className="part-title" id="page-title">Эллиптическая кривая над вещественными числами</h1>
           <p className="lead">
             В криптографии эллиптическая кривая начинается не с шифрования, а с
             геометрии: мы задаем множество точек на плоскости и позже превращаем
@@ -195,6 +195,71 @@ export default function App() {
 
           <CurvePlot params={params} />
         </aside>
+      </section>
+
+      <section className="text-section full-width-section" aria-labelledby="group-title">
+        <h2 className="part-title" id="group-title">От точек к группе</h2>
+        <section className="article-subsection" aria-labelledby="group-definition-title">
+          <h3 id="group-definition-title">Что такое группа</h3>
+          <p>
+            Группа - это множество <InlineMath math="G" /> и операция <InlineMath math="+" />,
+            для которых выполняются несколько условий.
+          </p>
+          <ul className="axiom-list">
+            <li>
+              <strong>Замыкание:</strong> если <InlineMath math="a, b \in G" />, то{' '}
+              <InlineMath math="a + b \in G" />.
+            </li>
+            <li>
+              <strong>Ассоциативность:</strong>{' '}
+              <InlineMath math="(a + b) + c = a + (b + c)" />.
+            </li>
+            <li>
+              <strong>Нейтральный элемент:</strong>{' '}
+              <InlineMath math="a + 0 = 0 + a = a" />.
+            </li>
+            <li>
+              <strong>Обратный элемент:</strong> для каждого <InlineMath math="a" /> существует{' '}
+              <InlineMath math="b" />, такой что <InlineMath math="a + b = 0" />.
+            </li>
+            <li>
+              <strong>Коммутативность:</strong> <InlineMath math="a + b = b + a" />.
+            </li>
+          </ul>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="curve-group-title">
+          <h3 id="curve-group-title">Группа на эллиптической кривой</h3>
+          <p>
+            Для эллиптической кривой группу задаем так:
+          </p>
+          <ul className="axiom-list">
+            <li>Элементы группы - точки эллиптической кривой.</li>
+            <li>
+              Нейтральный элемент - бесконечно удаленная точка <InlineMath math="0" />.
+            </li>
+            <li>
+              Обратная к <InlineMath math="P = (x, y)" /> точка - это{' '}
+              <InlineMath math="-P = (x, -y)" />.
+            </li>
+            <li>
+              Если ненулевые точки <InlineMath math="P" />, <InlineMath math="Q" /> и{' '}
+              <InlineMath math="R" /> лежат на одной прямой, то{' '}
+              <InlineMath math="P + Q + R = 0" />.
+            </li>
+          </ul>
+          <p>Итоговое множество:</p>
+
+          <div className="formula-block">
+            <BlockMath
+              math="E(\mathbb{R}) = \{(x, y) \in \mathbb{R}^2 \mid y^2 = x^3 + ax + b\} \cup \{0\}"
+            />
+          </div>
+
+          <p>
+            Дальше определим сложение геометрически.
+          </p>
+        </section>
       </section>
     </main>
   );
