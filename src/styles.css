@@ -582,6 +582,115 @@ h1.part-title {
   stroke-width: 1.5;
 }
 
+.finite-field-addition-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(260px, 0.28fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 22px;
+}
+
+.finite-field-addition-plot svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.finite-field-addition-point {
+  fill: #fff;
+  stroke: #b8b8b8;
+  stroke-width: 2;
+}
+
+.finite-field-addition-line-segment {
+  stroke: #000;
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+.finite-field-addition-reflection {
+  stroke: #000;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.finite-field-addition-selected-point,
+.finite-field-addition-negative-point,
+.finite-field-addition-result-point {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2.3;
+}
+
+.finite-field-addition-result-point {
+  fill: #000;
+}
+
+.finite-field-addition-label circle {
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 2;
+}
+
+.finite-field-addition-label text {
+  fill: #000;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.finite-field-addition-label.is-result circle {
+  fill: #000;
+}
+
+.finite-field-addition-label.is-result text {
+  fill: #fff;
+}
+
+.finite-field-addition-notes {
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+  padding: 18px 0;
+}
+
+.finite-field-addition-notes h4 {
+  margin: 6px 0 12px;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.finite-field-addition-notes p {
+  margin-bottom: 14px;
+  font-size: 0.98rem;
+  line-height: 1.58;
+}
+
+.finite-field-addition-notes dl {
+  margin: 0;
+  border-top: 1px solid #000;
+  padding-top: 12px;
+}
+
+.finite-field-addition-notes dl div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.finite-field-addition-notes dt {
+  color: #555;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.finite-field-addition-notes dd {
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 980px) {
   .page-shell {
     width: min(100% - 28px, 760px);
@@ -598,6 +707,10 @@ h1.part-title {
   }
 
   .addition-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .finite-field-addition-layout {
     grid-template-columns: 1fr;
   }
 

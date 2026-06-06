@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { AdditionPlot } from './components/AdditionPlot';
 import { CurvePlot } from './components/CurvePlot';
+import { FiniteFieldAdditionPlot } from './components/FiniteFieldAdditionPlot';
 import { FiniteFieldCurvePlot } from './components/FiniteFieldCurvePlot';
 import {
   type CurveParams,
@@ -488,6 +489,33 @@ x / y &= x \cdot y^{-1}.
           </div>
 
           <FiniteFieldCurvePlot />
+
+          <section className="article-subsection" aria-labelledby="finite-addition-title">
+            <h3 id="finite-addition-title">Сложение на конечной сетке</h3>
+            <p>
+              Геометрическое правило не исчезает: через <InlineMath math="P" /> и{' '}
+              <InlineMath math="Q" /> все еще проходит линия, она находит третью
+              точку пересечения <InlineMath math="-R" />, а затем мы отражаем ее в{' '}
+              <InlineMath math="R = P + Q" />. Отличие только в том, что линия и
+              координаты считаются по модулю <InlineMath math="p" />.
+            </p>
+            <div className="formula-block">
+              <BlockMath
+                math={String.raw`\begin{aligned}
+m &= (y_Q - y_P)(x_Q - x_P)^{-1} \pmod p,\\
+x_R &= m^2 - x_P - x_Q \pmod p,\\
+y_R &= m(x_P - x_R) - y_P \pmod p.
+\end{aligned}`}
+              />
+            </div>
+            <p>
+              На рисунке ниже наклонные отрезки - это одна и та же модульная
+              прямая: когда она выходит за верхнюю или нижнюю границу поля,
+              остаток переносит ее обратно в сетку.
+            </p>
+
+            <FiniteFieldAdditionPlot />
+          </section>
         </section>
       </section>
     </main>

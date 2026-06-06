@@ -9,6 +9,14 @@ export type FiniteFieldPoint = {
   y: number;
 };
 
+export type FiniteFieldInfinityPoint = {
+  kind: 'infinity';
+};
+
+export type FiniteFieldGroupPoint = FiniteFieldPoint | FiniteFieldInfinityPoint;
+
+export const FINITE_FIELD_POINT_AT_INFINITY: FiniteFieldInfinityPoint = { kind: 'infinity' };
+
 function assertPositiveIntegerModulus(modulus: number): void {
   if (!Number.isInteger(modulus) || modulus <= 0) {
     throw new Error('Modulo arithmetic expects a positive integer modulus.');
@@ -84,6 +92,70 @@ export function getFiniteFieldDiscriminantValue({ p, a, b }: FiniteFieldCurvePar
 
 export function isSingularFiniteFieldCurve(params: FiniteFieldCurveParams): boolean {
   return getFiniteFieldDiscriminantValue(params) === 0;
+}
+
+export function isFiniteFieldPointAtInfinity(point: FiniteFieldGroupPoint): point is FiniteFieldInfinityPoint {
+  return 'kind' in point && point.kind === 'infinity';
+}
+
+export function negateFiniteFieldPoint(point: FiniteFieldPoint, p: number): FiniteFieldPoint {
+  return {
+    x: normalizeModulo(point.x, p),
+    y: normalizeModulo(-point.y, p)
+  };
+}
+
+export function getFiniteFieldLineSlope(
+  params: FiniteFieldCurveParams,
+  point: FiniteFieldPoint,
+  otherPoint: FiniteFieldPoint
+): number | undefined {
+  const sameX = normalizeModulo(point.x - otherPoint.x, params.p) === 0;
+  const sameY = normalizeModulo(point.y - otherPoint.y, params.p) === 0;
+
+  if (sameX && sameY) {
+    const denominatorInverse = getMultiplicativeInverse(2 * point.y, params.p);
+
+    return denominatorInverse === undefined
+      ? undefined
+      : normalizeModulo((3 * point.x ** 2 + params.a) * denominatorInverse, params.p);
+  }
+
+  const denominatorInverse = getMultiplicativeInverse(otherPoint.x - point.x, params.p);
+
+  return denominatorInverse === undefined
+    ? undefined
+    : normalizeModulo((otherPoint.y - point.y) * denominatorInverse, params.p);
+}
+
+export function addFiniteFieldCurvePoints(
+  params: FiniteFieldCurveParams,
+  point: FiniteFieldGroupPoint,
+  otherPoint: FiniteFieldGroupPoint
+): FiniteFieldGroupPoint {
+  if (isFiniteFieldPointAtInfinity(point)) {
+    return otherPoint;
+  }
+
+  if (isFiniteFieldPointAtInfinity(otherPoint)) {
+    return point;
+  }
+
+  if (normalizeModulo(point.x - otherPoint.x, params.p) === 0 &&
+      normalizeModulo(point.y + otherPoint.y, params.p) === 0) {
+    return FINITE_FIELD_POINT_AT_INFINITY;
+  }
+
+  const slope = getFiniteFieldLineSlope(params, point, otherPoint);
+
+  if (slope === undefined) {
+    return FINITE_FIELD_POINT_AT_INFINITY;
+  }
+
+  const x = normalizeModulo(slope ** 2 - point.x - otherPoint.x, params.p);
+  const y = normalizeModulo(slope * (point.x - x) - point.y, params.p);
+
+  return { x, y };
 }
 
 export function enumerateFiniteFieldCurvePoints(params: FiniteFieldCurveParams): FiniteFieldPoint[] {

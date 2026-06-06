@@ -147,12 +147,25 @@ describe('App', () => {
     expect(container.querySelectorAll('[data-testid="finite-field-point"][data-field-p="487"]')).toHaveLength(473);
     expect(container.querySelectorAll('.finite-field-symmetry-line')).toHaveLength(11);
     expect(container.querySelectorAll('.finite-field-symmetry-line[data-field-p="19"]')).toHaveLength(11);
+    expect(screen.getByRole('heading', { name: 'Сложение на конечной сетке' })).toBeInTheDocument();
+    expect(finiteFieldSection).toHaveTextContent(/одна и та же модульная прямая/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(11, 24\)/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(20, 42\)/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(16, 34\)/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(16, 9\)/i);
+    expect(screen.getByTestId('finite-field-addition-grid')).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-testid="finite-field-addition-point"]')).toHaveLength(47);
+    expect(container.querySelectorAll('[data-testid="finite-field-addition-line-segment"]').length).toBeGreaterThan(1);
+    expect(screen.getByTestId('finite-field-addition-reflection')).toBeInTheDocument();
     expect(texAnnotations.some((text) => text.includes('\\mathbb{F}_p'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('(9 + 7) \\bmod 11 &= 5'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('x / y &= x \\cdot y^{-1}'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('E(\\mathbb{F}_p)'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('4a^3 + 27b^2 \\not\\equiv 0 \\pmod p'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('p \\in \\{19, 97, 127, 487\\}'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('P + Q = R'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('m &= (y_Q - y_P)(x_Q - x_P)^{-1} \\pmod p'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('y \\equiv mx + c \\pmod{43}'))).toBe(true);
   });
 
   it('renders the geometric addition explanation and switches demo modes', () => {

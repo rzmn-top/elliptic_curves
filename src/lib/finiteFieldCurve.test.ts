@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FINITE_FIELD_POINT_AT_INFINITY,
+  addFiniteFieldCurvePoints,
   enumerateFiniteFieldCurvePoints,
   getFiniteFieldDiscriminantValue,
+  getFiniteFieldLineSlope,
   getMultiplicativeInverse,
+  isFiniteFieldPointAtInfinity,
   isSingularFiniteFieldCurve,
+  negateFiniteFieldPoint,
   normalizeModulo
 } from './finiteFieldCurve';
 
@@ -47,5 +52,35 @@ describe('finite field curve helpers', () => {
       { p: 127, count: 132 },
       { p: 487, count: 473 }
     ]);
+  });
+
+  it('adds two points over F_43 with the modular line formula', () => {
+    const params = { p: 43, a: -7, b: 10 };
+    const point = { x: 11, y: 24 };
+    const otherPoint = { x: 20, y: 42 };
+    const result = addFiniteFieldCurvePoints(params, point, otherPoint);
+
+    expect(getFiniteFieldLineSlope(params, point, otherPoint)).toBe(2);
+    expect(isFiniteFieldPointAtInfinity(result)).toBe(false);
+    expect(result).toEqual({ x: 16, y: 9 });
+    if (!isFiniteFieldPointAtInfinity(result)) {
+      expect(negateFiniteFieldPoint(result, params.p)).toEqual({ x: 16, y: 34 });
+    }
+  });
+
+  it('uses the point at infinity as the finite-field neutral element', () => {
+    const params = { p: 43, a: -7, b: 10 };
+    const point = { x: 11, y: 24 };
+
+    expect(addFiniteFieldCurvePoints(params, point, FINITE_FIELD_POINT_AT_INFINITY)).toEqual(point);
+    expect(addFiniteFieldCurvePoints(params, FINITE_FIELD_POINT_AT_INFINITY, point)).toEqual(point);
+  });
+
+  it('returns the point at infinity for inverse finite-field points', () => {
+    const params = { p: 43, a: -7, b: 10 };
+    const point = { x: 11, y: 24 };
+    const result = addFiniteFieldCurvePoints(params, point, negateFiniteFieldPoint(point, params.p));
+
+    expect(isFiniteFieldPointAtInfinity(result)).toBe(true);
   });
 });
