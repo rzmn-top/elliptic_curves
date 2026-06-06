@@ -119,6 +119,42 @@ describe('App', () => {
     expect(texAnnotations.some((text) => text.includes('nP &= \\sum_{i=1}^{n} P'))).toBe(true);
   });
 
+  it('renders the fourth part about curves over finite fields', () => {
+    const { container } = render(<App />);
+    const finiteFieldHeading = screen.getByRole('heading', { name: 'Кривые над конечными полями' });
+    const finiteFieldSection = finiteFieldHeading.closest('section') as HTMLElement;
+    const texAnnotations = Array.from(
+      container.querySelectorAll('annotation[encoding="application/x-tex"]')
+    ).map((node) => node.textContent ?? '');
+
+    expect(finiteFieldHeading).toHaveClass('part-title');
+    expect(finiteFieldSection).toHaveClass('full-width-section');
+    expect(finiteFieldSection.closest('.lesson-grid')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Зачем менять числовую систему' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Остатки по модулю' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Почему это поле' })).toBeInTheDocument();
+    expect(finiteFieldSection).toHaveTextContent(/остатков/i);
+    expect(finiteFieldSection).toHaveTextContent(/простого p/i);
+    expect(finiteFieldSection).toHaveTextContent(/обратный элемент/i);
+    expect(finiteFieldSection).toHaveTextContent(/конечную сетку точек/i);
+    expect(finiteFieldSection).toHaveTextContent(/четырех простых модулей/i);
+    expect(container.querySelector('.finite-field-readout')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('[data-testid="finite-field-grid"]')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-testid="finite-field-point"]')).toHaveLength(709);
+    expect(container.querySelectorAll('[data-testid="finite-field-point"][data-field-p="19"]')).toHaveLength(23);
+    expect(container.querySelectorAll('[data-testid="finite-field-point"][data-field-p="97"]')).toHaveLength(81);
+    expect(container.querySelectorAll('[data-testid="finite-field-point"][data-field-p="127"]')).toHaveLength(132);
+    expect(container.querySelectorAll('[data-testid="finite-field-point"][data-field-p="487"]')).toHaveLength(473);
+    expect(container.querySelectorAll('.finite-field-symmetry-line')).toHaveLength(11);
+    expect(container.querySelectorAll('.finite-field-symmetry-line[data-field-p="19"]')).toHaveLength(11);
+    expect(texAnnotations.some((text) => text.includes('\\mathbb{F}_p'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('(9 + 7) \\bmod 11 &= 5'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('x / y &= x \\cdot y^{-1}'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('E(\\mathbb{F}_p)'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('4a^3 + 27b^2 \\not\\equiv 0 \\pmod p'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('p \\in \\{19, 97, 127, 487\\}'))).toBe(true);
+  });
+
   it('renders the geometric addition explanation and switches demo modes', () => {
     const { container } = render(<App />);
     const texAnnotations = () =>

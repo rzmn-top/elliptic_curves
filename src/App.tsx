@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { BlockMath, InlineMath } from 'react-katex';
 import { AdditionPlot } from './components/AdditionPlot';
 import { CurvePlot } from './components/CurvePlot';
+import { FiniteFieldCurvePlot } from './components/FiniteFieldCurvePlot';
 import {
   type CurveParams,
   getDiscriminantLikeValue,
@@ -396,6 +397,97 @@ nP &= \sum_{i=1}^{n} P.
             скалярное умножение эффективно вычисляется, а восстановление скаляра
             по <InlineMath math="P" /> и <InlineMath math="Q" /> - нет.
           </p>
+        </section>
+      </section>
+
+      <section className="text-section full-width-section" aria-labelledby="finite-field-title">
+        <h2 className="part-title" id="finite-field-title">Кривые над конечными полями</h2>
+
+        <section className="article-subsection" aria-labelledby="number-system-title">
+          <h3 id="number-system-title">Зачем менять числовую систему</h3>
+          <p>
+            Вещественная кривая была геометрической моделью: на ней удобно видеть
+            симметрию, прямые и касательные. Для криптографии нужна другая среда:
+            конечное множество точек и точная арифметика без округления. Поэтому
+            координаты переносят из <InlineMath math="\mathbb{R}" /> в конечное поле.
+          </p>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="modular-residues-title">
+          <h3 id="modular-residues-title">Остатки по модулю</h3>
+          <p>
+            Для простого числа <InlineMath math="p" /> поле{' '}
+            <InlineMath math="\mathbb{F}_p" /> состоит из остатков:
+          </p>
+          <div className="formula-block">
+            <BlockMath math="\mathbb{F}_p = \{0, 1, \dots, p - 1\}" />
+          </div>
+          <p>
+            После <InlineMath math="p - 1" /> счет возвращается к нулю. Все результаты
+            сложения и умножения приводятся к одному из этих остатков.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+(9 + 7) \bmod 11 &= 5,\\
+(9 \cdot 7) \bmod 11 &= 8.
+\end{aligned}`}
+            />
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="field-property-title">
+          <h3 id="field-property-title">Почему это поле</h3>
+          <p>
+            Главное свойство простого <InlineMath math="p" />: у каждого ненулевого
+            остатка есть обратный элемент. Это позволяет делить внутри той же
+            системы остатков, заменяя деление умножением на обратный элемент.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+x \cdot x^{-1} &\equiv 1 \pmod p,\\
+x / y &= x \cdot y^{-1}.
+\end{aligned}`}
+            />
+          </div>
+          <p>
+            Например, <InlineMath math="3^{-1} \equiv 4 \pmod{11}" />, потому что{' '}
+            <InlineMath math="3 \cdot 4 \equiv 1 \pmod{11}" />. Если модуль не
+            простой, это ломается: у числа <InlineMath math="2" /> по модулю{' '}
+            <InlineMath math="4" /> нет обратного, потому что произведение с ним
+            всегда дает четный остаток.
+          </p>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="finite-curve-definition-title">
+          <h3 id="finite-curve-definition-title">Кривая над F_p</h3>
+          <p>
+            То же уравнение Вейерштрасса читается по модулю <InlineMath math="p" />:
+            линия на плоскости превращается в конечную сетку точек, но алгебра
+            сложения остается той же. Все операции над координатами выполняются
+            по модулю.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`E(\mathbb{F}_p) =
+\{(x, y) \in \mathbb{F}_p^2 \mid y^2 \equiv x^3 + ax + b \pmod p\} \cup \{0\}`}
+            />
+          </div>
+          <p>Гладкость тоже проверяется как сравнение по модулю:</p>
+          <div className="formula-block">
+            <BlockMath math="4a^3 + 27b^2 \not\equiv 0 \pmod p" />
+          </div>
+          <p>
+            Ниже один и тот же многочлен показан для четырех простых модулей.
+            Черные маркеры - все конечные решения сравнения, а отдельный элемент{' '}
+            <InlineMath math="0" /> все еще добавляется как нейтральная точка группы.
+          </p>
+          <div className="formula-block">
+            <BlockMath math="y^2 \equiv x^3 - 7x + 10 \pmod p,\quad p \in \{19, 97, 127, 487\}" />
+          </div>
+
+          <FiniteFieldCurvePlot />
         </section>
       </section>
     </main>
