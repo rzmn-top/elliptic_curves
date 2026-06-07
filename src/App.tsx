@@ -110,9 +110,10 @@ export default function App() {
           <p className="section-kicker">ECC, шаг 1</p>
           <h1 className="part-title" id="page-title">Эллиптическая кривая над вещественными числами</h1>
           <p className="lead">
-            В криптографии эллиптическая кривая начинается не с шифрования, а с
-            геометрии: мы задаем множество точек на плоскости и позже превращаем
-            его в алгебраическую группу.
+            Чтобы понять криптографию на эллиптических кривых, удобно начать с
+            самой кривой — обычного графика на плоскости. Над вещественными
+            числами на нём хорошо видно, как устроено сложение точек, а конечные
+            поля и протоколы строятся уже поверх этой операции.
           </p>
 
           <section className="text-section" aria-labelledby="definition-title">
@@ -129,10 +130,9 @@ export default function App() {
           <section className="text-section" aria-labelledby="smoothness-title">
             <h2 id="smoothness-title">Условие гладкости</h2>
             <p>
-              Гладкая кривая - это кривая без особых точек: в каждой ее точке
-              есть корректно определенная касательная. Для эллиптической кривой
-              исключают случаи, где появляется излом, обрыв или самопересечение.
-              В этой форме условие записывается так:
+              Гладкая кривая не имеет особых точек: в каждой точке определена
+              касательная, нет изломов, обрывов и самопересечений. В этой форме
+              условие гладкости записывается так:
             </p>
             <div className="formula-block">
               <BlockMath math="4a^3 + 27b^2 \ne 0" />
@@ -207,7 +207,7 @@ export default function App() {
         <section className="article-subsection" aria-labelledby="group-definition-title">
           <h3 id="group-definition-title">Что такое группа</h3>
           <p>
-            Группа - это множество <InlineMath math="G" /> и операция <InlineMath math="+" />,
+            Группа — это множество <InlineMath math="G" /> и операция <InlineMath math="+" />,
             для которых выполняются несколько условий.
           </p>
           <ul className="axiom-list">
@@ -239,12 +239,12 @@ export default function App() {
             Для эллиптической кривой группу задаем так:
           </p>
           <ul className="axiom-list">
-            <li>Элементы группы - точки эллиптической кривой.</li>
+            <li>Элементы группы — точки эллиптической кривой.</li>
             <li>
-              Нейтральный элемент - бесконечно удаленная точка <InlineMath math="0" />.
+              Нейтральный элемент — бесконечно удаленная точка <InlineMath math="0" />.
             </li>
             <li>
-              Обратная к <InlineMath math="P = (x, y)" /> точка - это{' '}
+              Обратная к <InlineMath math="P = (x, y)" /> точка — это{' '}
               <InlineMath math="-P = (x, -y)" />.
             </li>
             <li>
@@ -313,9 +313,9 @@ export default function App() {
             <section className="article-subsection algebra-transition" aria-labelledby="algebra-transition-title">
               <h3 id="algebra-transition-title">От геометрии к алгебре</h3>
               <p>
-                Геометрическое правило напрямую превращается в список
-                операций над координатами: найти наклон прямой, вычислить
-                третью точку пересечения и отразить ее.
+                Геометрическое правило превращается в список операций над
+                координатами: найти наклон прямой, вычислить третью точку
+                пересечения и отразить ее.
               </p>
               <div className="formula-block algebra-formulas">
                 <BlockMath
@@ -344,10 +344,10 @@ y_3 &= m(x_1 - x_3) - y_1.
         <section className="article-subsection" aria-labelledby="scalar-definition-title">
           <h3 id="scalar-definition-title">Повторение сложения</h3>
           <p>
-            После того как на точках появилась операция сложения, можно складывать одну
-            и ту же точку с самой собой. Для точки <InlineMath math="P" /> и целого
-            числа <InlineMath math="n" /> запись <InlineMath math="nP = P + P + \dots + P" />{' '}
-            означает повторное сложение точки <InlineMath math="P" />.
+            Раз на точках есть сложение, точку можно складывать саму с собой. Для
+            точки <InlineMath math="P" /> и целого <InlineMath math="n" /> запись{' '}
+            <InlineMath math="nP = P + P + \dots + P" /> означает{' '}
+            <InlineMath math="n" />-кратное сложение <InlineMath math="P" />.
           </p>
           <div className="formula-block">
             <BlockMath
@@ -392,11 +392,9 @@ nP &= \sum_{i=1}^{n} P.
           </p>
           <p>
             Обратная операция <InlineMath math="P, Q \to n" /> называется задачей
-            дискретного логарифма и для корректно выбранных кривых и параметров
-            считается вычислительно трудной. Криптографическая ценность
-            эллиптических кривых опирается именно на этот разрыв сложности:
-            скалярное умножение эффективно вычисляется, а восстановление скаляра
-            по <InlineMath math="P" /> и <InlineMath math="Q" /> - нет.
+            дискретного логарифма и для корректно выбранных параметров считается
+            вычислительно трудной. На этом разрыве и держится криптография на
+            кривых: умножение считается быстро, обратный путь — нет.
           </p>
         </section>
       </section>
@@ -409,11 +407,10 @@ nP &= \sum_{i=1}^{n} P.
           <p>
             Вещественная кривая была геометрической моделью: на ней удобно видеть
             симметрию, прямые и касательные. Для криптографии нужна другая среда:
-            конечное множество точек и точная арифметика без округления.
-            Вычисления с вещественными числами в компьютере обычно идут через
-            floating-point значения, где возможны ошибки precision. Остатки по
-            модулю - это целые числа: сложение, умножение и обратные элементы
-            дают точный целочисленный результат. Поэтому координаты переносят из{' '}
+            конечное множество точек и точная арифметика без округления. Числа с
+            плавающей точкой для этого не годятся, а остатки по модулю — целые:
+            сложение, умножение и обратные элементы дают точный результат.
+            Поэтому координаты переносят из{' '}
             <InlineMath math="\mathbb{R}" /> в конечное поле.
           </p>
         </section>
@@ -485,8 +482,8 @@ x / y &= x \cdot y^{-1}.
           </div>
           <p>
             Ниже один и тот же многочлен показан для четырех простых модулей.
-            Черные маркеры - все конечные решения сравнения, а отдельный элемент{' '}
-            <InlineMath math="0" /> все еще добавляется как нейтральная точка группы.
+            Черные маркеры — все конечные решения сравнения, а отдельный элемент{' '}
+            <InlineMath math="0" /> добавляется как нейтральная точка группы.
           </p>
           <div className="formula-block">
             <BlockMath math="y^2 \equiv x^3 - 7x + 10 \pmod p,\quad p \in \{19, 97, 127, 487\}" />
@@ -497,10 +494,10 @@ x / y &= x \cdot y^{-1}.
           <section className="article-subsection" aria-labelledby="finite-addition-title">
             <h3 id="finite-addition-title">Сложение на конечной сетке</h3>
             <p>
-              Геометрическое правило не исчезает: через <InlineMath math="P" /> и{' '}
-              <InlineMath math="Q" /> все еще проходит линия, она находит третью
-              точку пересечения <InlineMath math="-R" />, а затем мы отражаем ее в{' '}
-              <InlineMath math="R = P + Q" />. Отличие только в том, что линия и
+              Геометрическое правило то же: через <InlineMath math="P" /> и{' '}
+              <InlineMath math="Q" /> проходит линия, находит третью точку
+              пересечения <InlineMath math="-R" />, и она отражается в{' '}
+              <InlineMath math="R = P + Q" />. Отличие лишь в том, что линия и
               координаты считаются по модулю <InlineMath math="p" />.
             </p>
             <div className="formula-block">
@@ -513,7 +510,7 @@ y_R &= m(x_P - x_R) - y_P \pmod p.
               />
             </div>
             <p>
-              На рисунке ниже наклонные отрезки - это одна и та же модульная
+              На рисунке ниже наклонные отрезки — это одна и та же модульная
               прямая: когда она выходит за верхнюю или нижнюю границу поля,
               остаток переносит ее обратно в сетку.
             </p>
@@ -529,14 +526,11 @@ y_R &= m(x_P - x_R) - y_P \pmod p.
         <section className="article-subsection" aria-labelledby="cyclic-subgroup-title">
           <h3 id="cyclic-subgroup-title">Кратные точки и циклическая подгруппа</h3>
           <p>
-            Над <InlineMath math="\mathbb{F}_p" /> скалярное умножение означает ту же
-            идею повторного сложения, но все координаты и наклоны после каждого
+            Над <InlineMath math="\mathbb{F}_p" /> скалярное умножение — та же
+            идея повторного сложения, но все координаты и наклоны после каждого
             шага приводятся по модулю <InlineMath math="p" />. Нейтральная точка{' '}
-            <InlineMath math="0" /> не имеет координат в сетке, но остается
-            частью группы: она нужна как результат сложения противоположных
-            точек и как элемент, который не меняет точку при сложении. Без{' '}
-            <InlineMath math="0" /> множество точек не было бы замкнуто и не
-            содержало бы обратный элемент для каждой точки.
+            <InlineMath math="0" /> по-прежнему не имеет координат в сетке, но
+            остается в группе как результат сложения противоположных точек.
           </p>
           <div className="formula-block">
             <BlockMath
@@ -552,7 +546,7 @@ P + (-P) &= 0.
             Возьмем кривую <InlineMath math="y^2 \equiv x^3 + 2x + 3 \pmod{97}" />{' '}
             и точку <InlineMath math="P=(3,6)" />. Последовательность кратных этой
             точки не растет бесконечно: после <InlineMath math="4P" /> следующий
-            шаг возвращает нас в <InlineMath math="0" />. Поэтому порядок точки
+            шаг возвращает в <InlineMath math="0" />. Поэтому порядок точки
             равен <InlineMath math="5" />, а все кратные повторяют один цикл.
             Это множество кратных называется циклической подгруппой, порожденной
             точкой <InlineMath math="P" />.
@@ -598,7 +592,7 @@ P + (-P) &= 0.
         <section className="article-subsection" aria-labelledby="point-order-title">
           <h3 id="point-order-title">Порядок точки</h3>
           <p>
-            Порядок точки - это минимальное положительное число{' '}
+            Порядок точки — это минимальное положительное число{' '}
             <InlineMath math="n" />, для которого <InlineMath math="nP=0" />. До
             этого момента все кратные остаются внутри той же группы, потому что
             сумма двух кратных снова является кратным той же точки:{' '}
@@ -634,12 +628,12 @@ nP + mP &= (n + m)P.
             <BlockMath math="\operatorname{ord}(P) \mid \#E(\mathbb{F}_p)" />
           </div>
           <p>
-            Интуиция делимости такая: подгруппа <InlineMath math="H=\langle P\rangle" />{' '}
-            разбивает всю группу точек на непересекающиеся блоки одинакового
-            размера. Эти блоки называются смежными классами. Если блоков{' '}
+            Подгруппа <InlineMath math="H=\langle P\rangle" /> разбивает всю
+            группу точек на непересекающиеся блоки одинакового размера. Эти
+            блоки называются смежными классами. Если блоков{' '}
             <InlineMath math="m" />, то полный порядок группы равен{' '}
-            <InlineMath math="m|H|" />, поэтому <InlineMath math="|H|" /> обязан
-            делить <InlineMath math="N" />.
+            <InlineMath math="m|H|" />, поэтому <InlineMath math="|H|" /> делит{' '}
+            <InlineMath math="N" />.
           </p>
           <div className="formula-block">
             <BlockMath
@@ -655,7 +649,7 @@ nP + mP &= (n + m)P.
             <InlineMath math="n" /> и базовую точку <InlineMath math="G" /> внутри
             нее. Если полный порядок кривой равен <InlineMath math="N" />, то
             отношение <InlineMath math="h = N / n" /> называется кофактором.
-            На практике обычно выбирают семейства кривых с большим простым{' '}
+            Обычно берут семейства кривых с большим простым{' '}
             <InlineMath math="n" /> и маленьким <InlineMath math="h" />: тогда
             проще подобрать точку, которая порождает подгруппу размера{' '}
             <InlineMath math="n" />.
@@ -678,7 +672,7 @@ n(hP)&=0
             дает <InlineMath math="G=6P_2=(2,3)" />, и эта точка имеет порядок 7.
           </p>
           <p>
-            Важно: из <InlineMath math="nG=0" /> следует только то, что порядок{' '}
+            Из <InlineMath math="nG=0" /> следует только, что порядок{' '}
             <InlineMath math="G" /> делит <InlineMath math="n" />. Если{' '}
             <InlineMath math="n" /> простое, вариантов всего два:{' '}
             <InlineMath math="\operatorname{ord}(G)=1" /> или{' '}
@@ -744,13 +738,13 @@ n(hP)&=0
         <section className="article-subsection subgroup-takeaway" aria-labelledby="ecdlp-title">
           <h3 id="ecdlp-title">Дискретный логарифм</h3>
           <p>
-            После выбора базовой точки рабочая операция выглядит как{' '}
+            После выбора базовой точки рабочая операция — это{' '}
             <InlineMath math="Q = kG" />. По известным <InlineMath math="k" /> и{' '}
             <InlineMath math="G" /> точку <InlineMath math="Q" /> легко получить
-            через double-and-add. Обратная задача - восстановить{' '}
+            через double-and-add. Обратная задача — восстановить{' '}
             <InlineMath math="k" /> по <InlineMath math="G" /> и{' '}
-            <InlineMath math="Q" /> - называется дискретным логарифмом на
-            эллиптической кривой и именно она должна оставаться трудной.
+            <InlineMath math="Q" /> — называется дискретным логарифмом на
+            эллиптической кривой, и именно она должна оставаться трудной.
           </p>
         </section>
       </section>
@@ -758,18 +752,18 @@ n(hP)&=0
       <section className="text-section full-width-section" aria-labelledby="ecdh-title">
         <h2 className="part-title" id="ecdh-title">ECDH: общий секрет</h2>
         <p className="lead compact-lead">
-          После выбора базовой точки можно перейти от абстрактного скалярного
-          умножения к обмену ключами. ECDH нужен для того, чтобы две стороны
-          получили одну и ту же точку, не передавая секретные скаляры по сети.
+          После выбора базовой точки скалярное умножение превращается в обмен
+          ключами. ECDH позволяет двум сторонам получить общую точку, не
+          передавая секретные скаляры по сети.
         </p>
 
         <section className="article-subsection" aria-labelledby="ecdh-keys-title">
           <h3 id="ecdh-keys-title">Закрытый и открытый ключ</h3>
           <p>
-            В рабочей подгруппе закрытый ключ - это секретный скаляр{' '}
+            В рабочей подгруппе закрытый ключ — это секретный скаляр{' '}
             <InlineMath math="d" />. Его выбирают из диапазона{' '}
-            <InlineMath math="1 \le d < n" />, где <InlineMath math="n" /> - порядок
-            базовой точки <InlineMath math="G" />. Открытый ключ - это точка,
+            <InlineMath math="1 \le d < n" />, где <InlineMath math="n" /> — порядок
+            базовой точки <InlineMath math="G" />. Открытый ключ — это точка,
             полученная скалярным умножением:
           </p>
           <div className="formula-block">
@@ -786,8 +780,8 @@ n(hP)&=0
         <section className="article-subsection" aria-labelledby="ecdh-example-title">
           <h3 id="ecdh-example-title">Статичный пример</h3>
           <p>
-            Возьмем уже знакомую кривую над конечным полем, базовую точку и
-            подгруппу порядка 7:
+            Возьмем кривую над конечным полем, базовую точку и подгруппу
+            порядка 7:
           </p>
           <div className="formula-block">
             <BlockMath math="E: y^2 \equiv x^3 - x + 3 \pmod{37},\qquad G=(2,3),\qquad n=7" />
@@ -882,10 +876,9 @@ S_B &= d_BQ_A = 5(23,14) = 3G = (21,17).
             <BlockMath math="S=d_AQ_B=d_BQ_A=(21,17)" />
           </div>
           <p>
-            ECDH сам по себе не шифрует сообщение. Он дает общую точку{' '}
-            <InlineMath math="S" />, из которой затем получают симметричный ключ
-            через KDF или хеш. Детали симметричного шифрования здесь остаются за
-            пределами главы.
+            Сам ECDH ничего не шифрует: он дает общую точку{' '}
+            <InlineMath math="S" />, из которой через KDF получают симметричный
+            ключ. Симметричное шифрование — за рамками этой главы.
           </p>
         </section>
       </section>
@@ -895,8 +888,8 @@ S_B &= d_BQ_A = 5(23,14) = 3G = (21,17).
         <p className="lead compact-lead">
           ECDSA решает другую задачу: это не шифрование и не общий секрет, а
           цифровая подпись сообщения. Закрытый ключ создает подпись, а открытый
-          ключ позволяет любому проверить, что подпись действительно связана с
-          этим ключом и сообщением.
+          ключ позволяет любому проверить, что подпись связана с этим ключом и
+          сообщением.
         </p>
 
         <section className="article-subsection" aria-labelledby="ecdsa-inputs-title">
@@ -1037,25 +1030,73 @@ z &= 4,\qquad k=2.
         <section className="article-subsection" aria-labelledby="ecdsa-correctness-title">
           <h3 id="ecdsa-correctness-title">Почему проверка сходится</h3>
           <p>
-            Подстановка <InlineMath math="Q=dG" /> и формулы для{' '}
-            <InlineMath math="s" /> сводит восстановленную точку к той же точке{' '}
-            <InlineMath math="R=kG" />, которая использовалась при подписи:
+            Подставив друг в друга все определения, восстановленную точку{' '}
+            <InlineMath math="X" /> можно свести к точке{' '}
+            <InlineMath math="R=kG" /> из подписи.
+          </p>
+          <p>
+            Начнем с <InlineMath math="X=u_1G+u_2Q" />. Открытый ключ{' '}
+            <InlineMath math="Q=dG" />, поэтому <InlineMath math="u_2Q=u_2dG" />,
+            и <InlineMath math="G" /> выносится за скобку:
           </p>
           <div className="formula-block">
-            <BlockMath math={String.raw`X=s^{-1}zG+s^{-1}rQ=s^{-1}(z+rd)G=kG`} />
+            <BlockMath
+              math={String.raw`\begin{aligned}
+X &= u_1G + u_2Q \\
+  &= u_1G + u_2dG \\
+  &= (u_1 + u_2d)G
+\end{aligned}`}
+            />
           </div>
           <p>
-            Поэтому проверяющий сравнивает не весь <InlineMath math="R" />, а
-            только значение <InlineMath math="v=x_X\bmod n" /> с{' '}
-            <InlineMath math="r" />.
+            На проверке <InlineMath math="w=s^{-1}" />, поэтому{' '}
+            <InlineMath math="u_1=zw=s^{-1}z" /> и{' '}
+            <InlineMath math="u_2=rw=s^{-1}r" />. Подставляем:
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+X &= (u_1 + u_2d)G \\
+  &= (s^{-1}z + s^{-1}rd)G \\
+  &= s^{-1}(z + rd)G
+\end{aligned}`}
+            />
+          </div>
+          <p>
+            Множители при <InlineMath math="G" /> — это скаляры по модулю{' '}
+            <InlineMath math="n" />: подгруппа{' '}
+            <InlineMath math="\langle G\rangle" /> имеет порядок{' '}
+            <InlineMath math="n" /> (<InlineMath math="nG=0" />), поэтому{' '}
+            <InlineMath math="\bmod n" /> у скаляра опускаем.
           </p>
           <p>
-            Критичное требование: nonce <InlineMath math="k" /> должен быть
-            одноразовым и непредсказуемым. При повторе <InlineMath math="k" />
-            совпадает <InlineMath math="r" />, а закрытый ключ может быть
-            восстановлен из двух подписей. На практике часто используют RFC 6979:
-            он детерминированно получает nonce из закрытого ключа и хеша
-            сообщения, чтобы не полагаться на слабый генератор случайных чисел.
+            При подписи <InlineMath math="s=k^{-1}(z+rd)\bmod n" />. Домножив на{' '}
+            <InlineMath math="k" /> и поделив на <InlineMath math="s" />,
+            получаем <InlineMath math="k=s^{-1}(z+rd)\bmod n" /> — это и есть
+            множитель при <InlineMath math="G" />:
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+X &= s^{-1}(z + rd)G \\
+  &= kG
+\end{aligned}`}
+            />
+          </div>
+          <p>
+            Это та же точка <InlineMath math="R=kG" />, что и при подписи.
+            Значит <InlineMath math="x_X=x_R" />, и сравнение{' '}
+            <InlineMath math="v=x_X\bmod n" /> с{' '}
+            <InlineMath math="r=x_R\bmod n" /> проходит. Одна и та же точка
+            вычисляется из разных наборов величин.
+          </p>
+          <p>
+            Nonce <InlineMath math="k" /> обязан быть одноразовым и
+            непредсказуемым. При повторе <InlineMath math="k" /> совпадает{' '}
+            <InlineMath math="r" />, а закрытый ключ восстанавливается из двух
+            подписей. Часто используют RFC 6979: он детерминированно получает
+            nonce из закрытого ключа и хеша сообщения, чтобы не полагаться на
+            слабый генератор случайных чисел.
           </p>
         </section>
       </section>
@@ -1098,7 +1139,7 @@ z &= 4,\qquad k=2.
           <section className="attack-block" aria-labelledby="ecdsa-attack-title">
             <h3 id="ecdsa-attack-title">ECDSA / ECC</h3>
             <p>
-              Закрытый ключ ECDSA - это скаляр <InlineMath math="d" /> в
+              Закрытый ключ ECDSA — это скаляр <InlineMath math="d" /> в
               уравнении открытого ключа. Чтобы найти его по{' '}
               <InlineMath math="G" /> и <InlineMath math="Q" />, нужно решить
               дискретный логарифм на эллиптической кривой.
@@ -1123,9 +1164,8 @@ z &= 4,\qquad k=2.
         <section className="article-subsection" aria-labelledby="key-size-comparison-title">
           <h3 id="key-size-comparison-title">Сравнение размеров ключей</h3>
           <p>
-            Практический результат этого различия виден в учебном сравнении
-            классической стойкости: например, RSA-3072 примерно соответствует
-            ECC-256.
+            Учебное сравнение классической стойкости: RSA-3072 примерно
+            соответствует ECC-256.
           </p>
           <div className="subgroup-table-block key-size-table-block">
             <table className="subgroup-table key-size-table">
@@ -1165,72 +1205,26 @@ z &= 4,\qquad k=2.
         </section>
       </section>
 
-      <section className="text-section full-width-section" aria-labelledby="crypto-questions-title">
-        <h2 className="part-title" id="crypto-questions-title">Неочевидные вопросы для доклада</h2>
-        <p className="lead compact-lead">
-          Эти вопросы стоит проговорить отдельно: они связывают математику
-          кривой с ECDH, ECDSA и сравнением с RSA.
-        </p>
-
-        <div className="qa-grid">
-          <section className="qa-block" aria-labelledby="ecdh-question-title">
-            <h3 id="ecdh-question-title">Почему в ECDH секрет у Алисы и Боба одинаковый?</h3>
-            <p>
-              Подробный вывод дан в главе «ECDH: общий секрет». Коротко: Алиса
-              и Боб получают одну и ту же точку{' '}
-              <InlineMath math="d_AQ_B=d_BQ_A" /> благодаря ассоциативности
-              скалярного умножения и коммутативности умножения скаляров. Затем
-              эту точку превращают в симметричный ключ через KDF.
-            </p>
-          </section>
-
-          <section className="qa-block" aria-labelledby="ecdsa-r-question-title">
-            <h3 id="ecdsa-r-question-title">Откуда берется r в ECDSA?</h3>
-            <p>
-              Подробный вывод <InlineMath math="r" /> и проверка пары{' '}
-              <InlineMath math="(r,s)" /> теперь даны в главе «ECDSA: цифровая
-              подпись». Коротко: <InlineMath math="r" /> берется из{' '}
-              <InlineMath math="x" />-координаты одноразовой точки, построенной
-              по nonce <InlineMath math="k" />.
-            </p>
-          </section>
-
-          <section className="qa-block" aria-labelledby="gnfs-question-title">
-            <h3 id="gnfs-question-title">Почему GNFS работает для RSA, но не переносится на ECC?</h3>
-            <p>
-              RSA опирается на факторизацию <InlineMath math="N=pq" />. Для
-              обычных целых чисел есть простые множители, гладкие числа,
-              факторные базы и решето. Эти структуры позволяют GNFS собрать
-              много линейных соотношений и найти разложение.
-            </p>
-            <p>
-              В группе точек <InlineMath math="E(\mathbb{F}_q)" /> элемент - это
-              точка, а операция - сложение точек. У случайной точки нет полезного
-              аналога разложения на маленькие простые множители, поэтому
-              индекс-калькулус и GNFS не дают такой же субэкспоненциальной атаки
-              на ECDLP.
-            </p>
-          </section>
-
-          <section className="qa-block" aria-labelledby="rsa-question-title">
-            <h3 id="rsa-question-title">Как RSA отличается от ECC?</h3>
-            <p>
-              В RSA легко перемножить два больших простых числа, но трудно по{' '}
-              <InlineMath math="N=pq" /> восстановить <InlineMath math="p" /> и{' '}
-              <InlineMath math="q" />. Открытый и закрытый показатели связаны
-              сравнением:
-            </p>
-            <div className="formula-block">
-              <BlockMath math="ed \equiv 1 \pmod{\varphi(N)},\qquad \varphi(N)=(p-1)(q-1)" />
-            </div>
-            <p>
-              Шифрование или проверка подписи - это возведение в степень по
-              модулю <InlineMath math="N" />. В ECC базовая операция другая:{' '}
-              <InlineMath math="Q=kG" />. Безопасность строится не на
-              факторизации, а на трудности восстановить скаляр по точкам.
-            </p>
-          </section>
-        </div>
+      <section className="text-section full-width-section" aria-labelledby="references-title">
+        <h2 className="part-title" id="references-title">Источники</h2>
+        <ul className="references-list">
+          <li>
+            Andrea Corbellini. <em>Elliptic Curve Cryptography: a gentle
+            introduction</em> — серия из четырёх частей:{' '}
+            <a href="https://andrea.corbellini.name/2015/05/17/elliptic-curve-cryptography-a-gentle-introduction/" target="_blank" rel="noopener noreferrer">кривые над вещественными числами и групповой закон</a>,{' '}
+            <a href="https://andrea.corbellini.name/2015/05/23/elliptic-curve-cryptography-finite-fields-and-discrete-logarithms/" target="_blank" rel="noopener noreferrer">конечные поля и дискретный логарифм</a>,{' '}
+            <a href="https://andrea.corbellini.name/2015/05/30/elliptic-curve-cryptography-ecdh-and-ecdsa/" target="_blank" rel="noopener noreferrer">ECDH и ECDSA</a>,{' '}
+            <a href="https://andrea.corbellini.name/2015/06/08/elliptic-curve-cryptography-breaking-security-and-a-comparison-with-rsa/" target="_blank" rel="noopener noreferrer">атаки и сравнение с RSA</a>.
+          </li>
+          <li>
+            Русский перевод серии на Хабре:{' '}
+            <a href="https://habr.com/ru/articles/335906/" target="_blank" rel="noopener noreferrer">«Элементарное введение в эллиптическую криптографию»</a>.
+          </li>
+          <li>
+            Исходные интерактивные примеры и скрипты (MIT):{' '}
+            <a href="https://github.com/andreacorbellini/ecc" target="_blank" rel="noopener noreferrer">github.com/andreacorbellini/ecc</a>.
+          </li>
+        </ul>
       </section>
     </main>
   );

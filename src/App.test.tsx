@@ -64,7 +64,7 @@ describe('App', () => {
   it('renders the smoothness definition', () => {
     render(<App />);
 
-    expect(screen.getByText(/Гладкая кривая - это кривая без особых точек/i)).toBeInTheDocument();
+    expect(screen.getByText(/Гладкая кривая не имеет особых точек/i)).toBeInTheDocument();
   });
 
   it('renders the second part about the abelian group and final point set', () => {
@@ -81,7 +81,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Что такое группа' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Группа на эллиптической кривой' })).toBeInTheDocument();
     expect(groupSection).toHaveTextContent(/множество/i);
-    expect(groupSection).toHaveTextContent(/Элементы группы - точки эллиптической кривой/i);
+    expect(groupSection).toHaveTextContent(/Элементы группы — точки эллиптической кривой/i);
     expect(groupSection).toHaveTextContent(/бесконечно удаленная точка/i);
     expect(texAnnotations.some((text) => text.includes('(a + b) + c = a + (b + c)'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('a + b = b + a'))).toBe(true);
@@ -108,10 +108,10 @@ describe('App', () => {
     expect(scalarSection).toHaveTextContent(/дешевая/i);
     expect(scalarSection).toHaveTextContent(/Обратная операция/i);
     expect(scalarSection).toHaveTextContent(/задачей дискретного логарифма/i);
-    expect(scalarSection).toHaveTextContent(/корректно выбранных кривых/i);
+    expect(scalarSection).toHaveTextContent(/корректно выбранных параметров/i);
     expect(scalarSection).toHaveTextContent(/вычислительно трудной/i);
-    expect(scalarSection).toHaveTextContent(/разрыв сложности/i);
-    expect(scalarSection).toHaveTextContent(/восстановление скаляра/i);
+    expect(scalarSection).toHaveTextContent(/На этом разрыве и держится криптография/i);
+    expect(scalarSection).toHaveTextContent(/обратный путь — нет/i);
     expect(scalarSection.querySelector('.scalar-takeaway')).toBeInTheDocument();
     expect(texAnnotations.some((text) => text.includes('13P = 8P + 4P + P'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('O(\\log n)'))).toBe(true);
@@ -136,9 +136,9 @@ describe('App', () => {
     expect(finiteFieldSection).toHaveTextContent(/остатков/i);
     expect(finiteFieldSection).toHaveTextContent(/простого p/i);
     expect(finiteFieldSection).toHaveTextContent(/обратный элемент/i);
-    expect(finiteFieldSection).toHaveTextContent(/floating-point/i);
-    expect(finiteFieldSection).toHaveTextContent(/ошибки precision/i);
-    expect(finiteFieldSection).toHaveTextContent(/точный целочисленный результат/i);
+    expect(finiteFieldSection).toHaveTextContent(/плавающей точкой/i);
+    expect(finiteFieldSection).toHaveTextContent(/остатки по модулю/i);
+    expect(finiteFieldSection).toHaveTextContent(/точный результат/i);
     expect(finiteFieldSection).toHaveTextContent(/конечную сетку точек/i);
     expect(finiteFieldSection).toHaveTextContent(/четырех простых модулей/i);
     expect(container.querySelector('.finite-field-readout')).not.toBeInTheDocument();
@@ -190,8 +190,8 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'Простой порядок кривой' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Дискретный логарифм' })).toBeInTheDocument();
     expect(subgroupSection).toHaveTextContent(/циклическая подгруппа/i);
-    expect(subgroupSection).toHaveTextContent(/не было бы замкнуто/i);
-    expect(subgroupSection).toHaveTextContent(/обратный элемент для каждой точки/i);
+    expect(subgroupSection).toHaveTextContent(/по-прежнему не имеет координат/i);
+    expect(subgroupSection).toHaveTextContent(/результат сложения противоположных точек/i);
     expect(subgroupSection).toHaveTextContent(/минимальное положительное число/i);
     expect(subgroupSection).toHaveTextContent(/Теорема Лагранжа/i);
     expect(subgroupSection).toHaveTextContent(/кофактором/i);
@@ -274,7 +274,9 @@ describe('App', () => {
     expect(texAnnotations.some((text) => text.includes('u_1=zw\\bmod n'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('u_2=rw\\bmod n'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('X=u_1G+u_2Q'))).toBe(true);
-    expect(texAnnotations.some((text) => text.includes('X=s^{-1}zG+s^{-1}rQ'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('(u_1 + u_2d)G'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('s^{-1}(z + rd)G'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('&= kG'))).toBe(true);
     expect(signingRow).toHaveTextContent(/d=2/);
     expect(signingRow).toHaveTextContent(/Q=\(23,14\)/);
     expect(signingRow).toHaveTextContent(/z=4/);
@@ -328,39 +330,30 @@ describe('App', () => {
     expect(texAnnotations.some((text) => text.includes('O(\\sqrt{n})'))).toBe(true);
   });
 
-  it('renders the non-obvious cryptography questions from the shared dialog', () => {
-    const { container } = render(<App />);
-    const questionsHeading = screen.getByRole('heading', { name: 'Неочевидные вопросы для доклада' });
-    const questionsSection = questionsHeading.closest('section') as HTMLElement;
-    const ecdsaQuestion = screen.getByRole('heading', { name: 'Откуда берется r в ECDSA?' }).closest(
-      'section'
-    ) as HTMLElement;
-    const texAnnotations = Array.from(
-      questionsSection.querySelectorAll('annotation[encoding="application/x-tex"]')
-    ).map((node) => node.textContent ?? '');
+  it('renders a references section with the source links', () => {
+    render(<App />);
+    const referencesHeading = screen.getByRole('heading', { name: 'Источники' });
+    const referencesSection = referencesHeading.closest('section') as HTMLElement;
 
-    expect(questionsHeading).toHaveClass('part-title');
-    expect(questionsSection).toHaveClass('full-width-section');
-    expect(questionsSection.closest('.lesson-grid')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Почему в ECDH секрет у Алисы и Боба одинаковый?' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Откуда берется r в ECDSA?' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Почему GNFS работает для RSA, но не переносится на ECC?' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Как RSA отличается от ECC?' })).toBeInTheDocument();
-    expect(questionsSection).toHaveTextContent(/ассоциативности/i);
-    expect(questionsSection).toHaveTextContent(/KDF/i);
-    expect(questionsSection).toHaveTextContent(/nonce/i);
-    expect(ecdsaQuestion).toHaveTextContent(/главе «ECDSA: цифровая\s+подпись»/i);
-    expect(ecdsaQuestion.querySelector('.formula-block')).not.toBeInTheDocument();
-    expect(questionsSection).toHaveTextContent(/факторные базы/i);
-    expect(questionsSection).toHaveTextContent(/гладкие числа/i);
-    expect(questionsSection).toHaveTextContent(/не на факторизации/i);
-    expect(container.querySelectorAll('.qa-block')).toHaveLength(4);
-    expect(texAnnotations.some((text) => text.includes('d_AQ_B=d_BQ_A'))).toBe(true);
-    expect(texAnnotations.some((text) => text.includes('d_A(d_BG)=(d_Ad_B)G'))).toBe(false);
-    expect(texAnnotations.some((text) => text.includes('r=x_P \\bmod n'))).toBe(false);
-    expect(texAnnotations.some((text) => text.includes('s=k^{-1}(z+rd_A)'))).toBe(false);
-    expect(texAnnotations.some((text) => text.includes('ed \\equiv 1 \\pmod{\\varphi(N)}'))).toBe(true);
-    expect(texAnnotations.some((text) => text.includes('Q=kG'))).toBe(true);
+    expect(referencesHeading).toHaveClass('part-title');
+    expect(referencesSection).toHaveClass('full-width-section');
+
+    const habrLink = screen.getByRole('link', { name: /Элементарное введение/i });
+    expect(habrLink).toHaveAttribute('href', 'https://habr.com/ru/articles/335906/');
+    expect(habrLink).toHaveAttribute('target', '_blank');
+    expect(habrLink).toHaveAttribute('rel', expect.stringContaining('noopener'));
+
+    expect(screen.getByRole('link', { name: /github\.com\/andreacorbellini\/ecc/i })).toHaveAttribute(
+      'href',
+      'https://github.com/andreacorbellini/ecc'
+    );
+    expect(referencesSection.querySelectorAll('.references-list a')).toHaveLength(6);
+  });
+
+  it('no longer renders the talk-questions block', () => {
+    render(<App />);
+    expect(screen.queryByRole('heading', { name: 'Неочевидные вопросы для доклада' })).not.toBeInTheDocument();
+    expect(document.querySelectorAll('.qa-block')).toHaveLength(0);
   });
 
   it('renders subgroup examples as compact tables without SVG visualizations', () => {
