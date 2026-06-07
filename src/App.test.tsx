@@ -213,12 +213,90 @@ describe('App', () => {
     expect(texAnnotations.some((text) => text.includes('Q = kG'))).toBe(true);
   });
 
+  it('renders the ECDH chapter with static shared-secret tables', () => {
+    const { container } = render(<App />);
+    const ecdhHeading = screen.getByRole('heading', { name: 'ECDH: общий секрет' });
+    const ecdhSection = ecdhHeading.closest('section') as HTMLElement;
+    const texAnnotations = Array.from(
+      ecdhSection.querySelectorAll('annotation[encoding="application/x-tex"]')
+    ).map((node) => node.textContent ?? '');
+
+    expect(ecdhHeading).toHaveClass('part-title');
+    expect(ecdhSection).toHaveClass('full-width-section');
+    expect(ecdhSection.closest('.lesson-grid')).toBeNull();
+    expect(ecdhSection).toHaveTextContent(/закрытый ключ/i);
+    expect(ecdhSection).toHaveTextContent(/открытый ключ/i);
+    expect(ecdhSection).toHaveTextContent(/общий секрет/i);
+    expect(ecdhSection).toHaveTextContent(/KDF/i);
+    expect(screen.getByRole('heading', { name: 'Закрытый и открытый ключ' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Статичный пример' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Вычисление общего секрета' })).toBeInTheDocument();
+    expect(ecdhSection.querySelectorAll('[data-testid="ecdh-key-row"]')).toHaveLength(2);
+    expect(ecdhSection.querySelectorAll('[data-testid="ecdh-secret-row"]')).toHaveLength(2);
+    expect(ecdhSection).toHaveTextContent(/d_A=2/);
+    expect(ecdhSection).toHaveTextContent(/Q_A=\(23,14\)/);
+    expect(ecdhSection).toHaveTextContent(/d_B=5/);
+    expect(ecdhSection).toHaveTextContent(/Q_B=\(23,23\)/);
+    expect(ecdhSection).toHaveTextContent(/S=\(21,17\)/);
+    expect(texAnnotations.some((text) => text.includes('Q_A=d_AG'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('Q_B=d_BG'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('d_AQ_B=d_BQ_A'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('d_AQ_B=d_A(d_BG)'))).toBe(true);
+  });
+
+  it('renders the ECDSA chapter with static signing and verification tables', () => {
+    const { container } = render(<App />);
+    const ecdsaHeading = screen.getByRole('heading', { name: 'ECDSA: цифровая подпись' });
+    const ecdsaSection = ecdsaHeading.closest('section') as HTMLElement;
+    const texAnnotations = Array.from(
+      ecdsaSection.querySelectorAll('annotation[encoding="application/x-tex"]')
+    ).map((node) => node.textContent ?? '');
+    const signingRow = screen.getByTestId('ecdsa-signing-row');
+    const verificationRow = screen.getByTestId('ecdsa-verification-row');
+
+    expect(ecdsaHeading).toHaveClass('part-title');
+    expect(ecdsaSection).toHaveClass('full-width-section');
+    expect(ecdsaSection.closest('.lesson-grid')).toBeNull();
+    expect(ecdsaSection).toHaveTextContent(/цифровая подпись/i);
+    expect(ecdsaSection).toHaveTextContent(/закрытый ключ/i);
+    expect(ecdsaSection).toHaveTextContent(/открытый ключ/i);
+    expect(ecdsaSection).toHaveTextContent(/хеш сообщения/i);
+    expect(ecdsaSection).toHaveTextContent(/nonce/i);
+    expect(ecdsaSection).toHaveTextContent(/RFC 6979/i);
+    expect(screen.getByRole('heading', { name: 'Входы подписи' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Создание подписи' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Проверка подписи' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Почему проверка сходится' })).toBeInTheDocument();
+    expect(texAnnotations.some((text) => text.includes('R=kG=(x_R,y_R)'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('r=x_R \\bmod n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('s=k^{-1}(z+rd)\\bmod n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('w=s^{-1}\\bmod n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('u_1=zw\\bmod n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('u_2=rw\\bmod n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('X=u_1G+u_2Q'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('X=s^{-1}zG+s^{-1}rQ'))).toBe(true);
+    expect(signingRow).toHaveTextContent(/d=2/);
+    expect(signingRow).toHaveTextContent(/Q=\(23,14\)/);
+    expect(signingRow).toHaveTextContent(/z=4/);
+    expect(signingRow).toHaveTextContent(/k=2/);
+    expect(signingRow).toHaveTextContent(/r=2/);
+    expect(signingRow).toHaveTextContent(/s=4/);
+    expect(signingRow).toHaveTextContent(/\\sigma=\(2,4\)/);
+    expect(verificationRow).toHaveTextContent(/u_1=1/);
+    expect(verificationRow).toHaveTextContent(/u_2=4/);
+    expect(verificationRow).toHaveTextContent(/X=\(23,14\)/);
+    expect(verificationRow).toHaveTextContent(/v=2/);
+  });
+
   it('renders the non-obvious cryptography questions from the shared dialog', () => {
     const { container } = render(<App />);
     const questionsHeading = screen.getByRole('heading', { name: 'Неочевидные вопросы для доклада' });
     const questionsSection = questionsHeading.closest('section') as HTMLElement;
+    const ecdsaQuestion = screen.getByRole('heading', { name: 'Откуда берется r в ECDSA?' }).closest(
+      'section'
+    ) as HTMLElement;
     const texAnnotations = Array.from(
-      container.querySelectorAll('annotation[encoding="application/x-tex"]')
+      questionsSection.querySelectorAll('annotation[encoding="application/x-tex"]')
     ).map((node) => node.textContent ?? '');
 
     expect(questionsHeading).toHaveClass('part-title');
@@ -229,13 +307,18 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Почему GNFS работает для RSA, но не переносится на ECC?' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Как RSA отличается от ECC?' })).toBeInTheDocument();
     expect(questionsSection).toHaveTextContent(/ассоциативности/i);
-    expect(questionsSection).toHaveTextContent(/одноразовый случайный скаляр/i);
+    expect(questionsSection).toHaveTextContent(/KDF/i);
+    expect(questionsSection).toHaveTextContent(/nonce/i);
+    expect(ecdsaQuestion).toHaveTextContent(/главе «ECDSA: цифровая\s+подпись»/i);
+    expect(ecdsaQuestion.querySelector('.formula-block')).not.toBeInTheDocument();
     expect(questionsSection).toHaveTextContent(/факторные базы/i);
     expect(questionsSection).toHaveTextContent(/гладкие числа/i);
     expect(questionsSection).toHaveTextContent(/не на факторизации/i);
     expect(container.querySelectorAll('.qa-block')).toHaveLength(4);
-    expect(texAnnotations.some((text) => text.includes('d_A(d_BG)=(d_Ad_B)G'))).toBe(true);
-    expect(texAnnotations.some((text) => text.includes('r=x_P \\bmod n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('d_AQ_B=d_BQ_A'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('d_A(d_BG)=(d_Ad_B)G'))).toBe(false);
+    expect(texAnnotations.some((text) => text.includes('r=x_P \\bmod n'))).toBe(false);
+    expect(texAnnotations.some((text) => text.includes('s=k^{-1}(z+rd_A)'))).toBe(false);
     expect(texAnnotations.some((text) => text.includes('ed \\equiv 1 \\pmod{\\varphi(N)}'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('Q=kG'))).toBe(true);
   });

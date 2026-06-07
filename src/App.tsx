@@ -755,6 +755,311 @@ n(hP)&=0
         </section>
       </section>
 
+      <section className="text-section full-width-section" aria-labelledby="ecdh-title">
+        <h2 className="part-title" id="ecdh-title">ECDH: общий секрет</h2>
+        <p className="lead compact-lead">
+          После выбора базовой точки можно перейти от абстрактного скалярного
+          умножения к обмену ключами. ECDH нужен для того, чтобы две стороны
+          получили одну и ту же точку, не передавая секретные скаляры по сети.
+        </p>
+
+        <section className="article-subsection" aria-labelledby="ecdh-keys-title">
+          <h3 id="ecdh-keys-title">Закрытый и открытый ключ</h3>
+          <p>
+            В рабочей подгруппе закрытый ключ - это секретный скаляр{' '}
+            <InlineMath math="d" />. Его выбирают из диапазона{' '}
+            <InlineMath math="1 \le d < n" />, где <InlineMath math="n" /> - порядок
+            базовой точки <InlineMath math="G" />. Открытый ключ - это точка,
+            полученная скалярным умножением:
+          </p>
+          <div className="formula-block">
+            <BlockMath math="Q=dG" />
+          </div>
+          <p>
+            Точку <InlineMath math="Q" /> можно публиковать. Чтобы восстановить{' '}
+            <InlineMath math="d" /> по известным <InlineMath math="G" /> и{' '}
+            <InlineMath math="Q" />, нужно решить дискретный логарифм на
+            эллиптической кривой.
+          </p>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="ecdh-example-title">
+          <h3 id="ecdh-example-title">Статичный пример</h3>
+          <p>
+            Возьмем уже знакомую кривую над конечным полем, базовую точку и
+            подгруппу порядка 7:
+          </p>
+          <div className="formula-block">
+            <BlockMath math="E: y^2 \equiv x^3 - x + 3 \pmod{37},\qquad G=(2,3),\qquad n=7" />
+          </div>
+          <p>
+            Алиса выбирает закрытый ключ <InlineMath math="d_A=2" />, Боб выбирает{' '}
+            <InlineMath math="d_B=5" />. Их открытые ключи считаются так:
+          </p>
+          <div className="formula-block">
+            <BlockMath math="Q_A=d_AG,\qquad Q_B=d_BG" />
+          </div>
+          <div className="formula-block">
+            <BlockMath math="Q_A=2G=(23,14),\qquad Q_B=5G=(23,23)" />
+          </div>
+
+          <div className="subgroup-table-block">
+            <table className="subgroup-table">
+              <caption>Ключи участников ECDH</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Участник</th>
+                  <th scope="col">Закрытый ключ</th>
+                  <th scope="col">Открытый ключ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-testid="ecdh-key-row">
+                  <td>Алиса</td>
+                  <td>d_A=2</td>
+                  <td>Q_A=(23,14)</td>
+                </tr>
+                <tr data-testid="ecdh-key-row">
+                  <td>Боб</td>
+                  <td>d_B=5</td>
+                  <td>Q_B=(23,23)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="ecdh-secret-title">
+          <h3 id="ecdh-secret-title">Вычисление общего секрета</h3>
+          <p>
+            Каждая сторона умножает чужой открытый ключ на свой закрытый ключ.
+            Алиса не знает <InlineMath math="d_B" />, а Боб не знает{' '}
+            <InlineMath math="d_A" />, но результатом становится одна и та же
+            точка <InlineMath math="S" />:
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+S_A &= d_AQ_B = 2(23,23) = 3G = (21,17),\\
+S_B &= d_BQ_A = 5(23,14) = 3G = (21,17).
+\end{aligned}`}
+            />
+          </div>
+
+          <div className="subgroup-table-block">
+            <table className="subgroup-table">
+              <caption>Две стороны приходят к одной точке</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Сторона</th>
+                  <th scope="col">Расчет</th>
+                  <th scope="col">Общая точка</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-testid="ecdh-secret-row">
+                  <td>Алиса</td>
+                  <td>S_A = 2Q_B = 2(23,23) = 3G</td>
+                  <td>S=(21,17)</td>
+                </tr>
+                <tr data-testid="ecdh-secret-row">
+                  <td>Боб</td>
+                  <td>S_B = 5Q_A = 5(23,14) = 3G</td>
+                  <td>S=(21,17)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Равенство следует из ассоциативности скалярного умножения и
+            коммутативности обычного умножения скаляров:
+          </p>
+          <div className="formula-block">
+            <BlockMath math="d_AQ_B=d_A(d_BG)=(d_Ad_B)G=(d_Bd_A)G=d_B(d_AG)=d_BQ_A" />
+          </div>
+          <div className="formula-block">
+            <BlockMath math="S=d_AQ_B=d_BQ_A=(21,17)" />
+          </div>
+          <p>
+            ECDH сам по себе не шифрует сообщение. Он дает общую точку{' '}
+            <InlineMath math="S" />, из которой затем получают симметричный ключ
+            через KDF или хеш. Детали симметричного шифрования здесь остаются за
+            пределами главы.
+          </p>
+        </section>
+      </section>
+
+      <section className="text-section full-width-section" aria-labelledby="ecdsa-title">
+        <h2 className="part-title" id="ecdsa-title">ECDSA: цифровая подпись</h2>
+        <p className="lead compact-lead">
+          ECDSA решает другую задачу: это не шифрование и не общий секрет, а
+          цифровая подпись сообщения. Закрытый ключ создает подпись, а открытый
+          ключ позволяет любому проверить, что подпись действительно связана с
+          этим ключом и сообщением.
+        </p>
+
+        <section className="article-subsection" aria-labelledby="ecdsa-inputs-title">
+          <h3 id="ecdsa-inputs-title">Входы подписи</h3>
+          <p>
+            Используем ту же игрушечную подгруппу, что и в ECDH. Эти маленькие
+            параметры нужны только для ручной проверки арифметики и непригодны
+            для реальной криптографии:
+          </p>
+          <div className="formula-block">
+            <BlockMath math={String.raw`E: y^2 \equiv x^3 - x + 3 \pmod{37},\qquad G=(2,3),\qquad n=7`} />
+          </div>
+          <p>
+            У подписывающего есть закрытый ключ <InlineMath math="d" /> и
+            открытый ключ <InlineMath math="Q=dG" />. Для конкретного сообщения
+            берут его хеш <InlineMath math="z" /> и одноразовый nonce{' '}
+            <InlineMath math="k" />. Именно <InlineMath math="k" /> делает
+            каждую подпись свежей.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+d &= 2,\qquad Q=dG=2G=(23,14),\\
+z &= 4,\qquad k=2.
+\end{aligned}`}
+            />
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="ecdsa-signing-title">
+          <h3 id="ecdsa-signing-title">Создание подписи</h3>
+          <p>
+            Сначала nonce превращают в точку <InlineMath math="R" />. Затем из ее{' '}
+            <InlineMath math="x" />-координаты получают <InlineMath math="r" />, а
+            значение <InlineMath math="s" /> связывает хеш сообщения, закрытый
+            ключ и nonce:
+          </p>
+          <div className="formula-block">
+            <BlockMath math="R=kG=(x_R,y_R)" />
+          </div>
+          <div className="formula-block">
+            <BlockMath math={String.raw`r=x_R \bmod n,\qquad s=k^{-1}(z+rd)\bmod n`} />
+          </div>
+          <div className="formula-block">
+            <BlockMath math={String.raw`\sigma=(r,s)`} />
+          </div>
+          <p>
+            В нашем примере <InlineMath math="k=2" />, поэтому{' '}
+            <InlineMath math="R=2G=(23,14)" />. По модулю порядка подгруппы
+            получаем <InlineMath math="r=23 \bmod 7=2" />. Так как{' '}
+            <InlineMath math="2^{-1}\equiv4 \pmod 7" />, выходит{' '}
+            <InlineMath math="s=4" />.
+          </p>
+
+          <div className="subgroup-table-block">
+            <table className="subgroup-table">
+              <caption>Статичный пример подписи ECDSA</caption>
+              <thead>
+                <tr>
+                  <th scope="col">d</th>
+                  <th scope="col">Q</th>
+                  <th scope="col">z</th>
+                  <th scope="col">k</th>
+                  <th scope="col">R</th>
+                  <th scope="col">r</th>
+                  <th scope="col">s</th>
+                  <th scope="col">Подпись</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-testid="ecdsa-signing-row">
+                  <td>d=2</td>
+                  <td>Q=(23,14)</td>
+                  <td>z=4</td>
+                  <td>k=2</td>
+                  <td>R=(23,14)</td>
+                  <td>r=2</td>
+                  <td>s=4</td>
+                  <td>
+                    <InlineMath math={String.raw`\sigma=(2,4)`} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="ecdsa-verification-title">
+          <h3 id="ecdsa-verification-title">Проверка подписи</h3>
+          <p>
+            Проверяющий не знает закрытый ключ <InlineMath math="d" /> и nonce{' '}
+            <InlineMath math="k" />. Он использует только открытый ключ{' '}
+            <InlineMath math="Q" />, хеш сообщения <InlineMath math="z" /> и
+            подпись <InlineMath math="(r,s)" />:
+          </p>
+          <div className="formula-block">
+            <BlockMath math={String.raw`w=s^{-1}\bmod n,\qquad u_1=zw\bmod n,\qquad u_2=rw\bmod n`} />
+          </div>
+          <div className="formula-block">
+            <BlockMath math={String.raw`X=u_1G+u_2Q,\qquad v=x_X\bmod n`} />
+          </div>
+          <p>
+            Для подписи <InlineMath math="\sigma=(2,4)" /> получаем{' '}
+            <InlineMath math="w=4^{-1}=2" />, <InlineMath math="u_1=1" /> и{' '}
+            <InlineMath math="u_2=4" />. Тогда{' '}
+            <InlineMath math="X=1G+4Q=2G=(23,14)" />, а{' '}
+            <InlineMath math="v=23 \bmod 7=2" /> совпадает с{' '}
+            <InlineMath math="r" />. Значит, подпись верна.
+          </p>
+
+          <div className="subgroup-table-block">
+            <table className="subgroup-table">
+              <caption>Проверка пары (r,s)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">w</th>
+                  <th scope="col">u_1</th>
+                  <th scope="col">u_2</th>
+                  <th scope="col">X</th>
+                  <th scope="col">v</th>
+                  <th scope="col">Итог</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-testid="ecdsa-verification-row">
+                  <td>w=2</td>
+                  <td>u_1=1</td>
+                  <td>u_2=4</td>
+                  <td>X=(23,14)</td>
+                  <td>v=2</td>
+                  <td>v=r</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="ecdsa-correctness-title">
+          <h3 id="ecdsa-correctness-title">Почему проверка сходится</h3>
+          <p>
+            Подстановка <InlineMath math="Q=dG" /> и формулы для{' '}
+            <InlineMath math="s" /> сводит восстановленную точку к той же точке{' '}
+            <InlineMath math="R=kG" />, которая использовалась при подписи:
+          </p>
+          <div className="formula-block">
+            <BlockMath math={String.raw`X=s^{-1}zG+s^{-1}rQ=s^{-1}(z+rd)G=kG`} />
+          </div>
+          <p>
+            Поэтому проверяющий сравнивает не весь <InlineMath math="R" />, а
+            только значение <InlineMath math="v=x_X\bmod n" /> с{' '}
+            <InlineMath math="r" />.
+          </p>
+          <p>
+            Критичное требование: nonce <InlineMath math="k" /> должен быть
+            одноразовым и непредсказуемым. При повторе <InlineMath math="k" />
+            совпадает <InlineMath math="r" />, а закрытый ключ может быть
+            восстановлен из двух подписей. На практике часто используют RFC 6979:
+            он детерминированно получает nonce из закрытого ключа и хеша
+            сообщения, чтобы не полагаться на слабый генератор случайных чисел.
+          </p>
+        </section>
+      </section>
+
       <section className="text-section full-width-section" aria-labelledby="crypto-questions-title">
         <h2 className="part-title" id="crypto-questions-title">Неочевидные вопросы для доклада</h2>
         <p className="lead compact-lead">
@@ -766,43 +1071,22 @@ n(hP)&=0
           <section className="qa-block" aria-labelledby="ecdh-question-title">
             <h3 id="ecdh-question-title">Почему в ECDH секрет у Алисы и Боба одинаковый?</h3>
             <p>
-              Алиса публикует <InlineMath math="H_A=d_AG" />, Боб публикует{' '}
-              <InlineMath math="H_B=d_BG" />. Затем Алиса считает{' '}
-              <InlineMath math="S_A=d_AH_B" />, а Боб -{' '}
-              <InlineMath math="S_B=d_BH_A" />.
-            </p>
-            <div className="formula-block">
-              <BlockMath
-                math={String.raw`d_A(d_BG)=(d_Ad_B)G=(d_Bd_A)G=d_B(d_AG)`}
-              />
-            </div>
-            <p>
-              Равенство держится на ассоциативности скалярного умножения{' '}
-              <InlineMath math="a(bG)=(ab)G" /> и коммутативности обычного
-              умножения целых чисел. Наблюдатель видит{' '}
-              <InlineMath math="G" />, <InlineMath math="H_A" /> и{' '}
-              <InlineMath math="H_B" />, но для получения секрета должен решить
-              ECDLP и восстановить один из приватных скаляров.
+              Подробный вывод дан в главе «ECDH: общий секрет». Коротко: Алиса
+              и Боб получают одну и ту же точку{' '}
+              <InlineMath math="d_AQ_B=d_BQ_A" /> благодаря ассоциативности
+              скалярного умножения и коммутативности умножения скаляров. Затем
+              эту точку превращают в симметричный ключ через KDF.
             </p>
           </section>
 
           <section className="qa-block" aria-labelledby="ecdsa-r-question-title">
             <h3 id="ecdsa-r-question-title">Откуда берется r в ECDSA?</h3>
             <p>
-              При подписи выбирают одноразовый случайный скаляр{' '}
-              <InlineMath math="k" /> и строят точку{' '}
-              <InlineMath math="P=kG=(x_P,y_P)" />. Значение{' '}
-              <InlineMath math="r" /> - это компактный отпечаток этой точки:
-            </p>
-            <div className="formula-block">
-              <BlockMath math="r=x_P \bmod n,\qquad s=k^{-1}(z+rd_A)\bmod n" />
-            </div>
-            <p>
-              Проверяющий восстанавливает точку из открытого ключа и подписи,
-              затем снова берет ее <InlineMath math="x" />-координату по модулю{' '}
-              <InlineMath math="n" />. Поэтому <InlineMath math="r" /> связывает
-              сообщение, одноразовый <InlineMath math="k" /> и секретный ключ{' '}
-              <InlineMath math="d_A" />.
+              Подробный вывод <InlineMath math="r" /> и проверка пары{' '}
+              <InlineMath math="(r,s)" /> теперь даны в главе «ECDSA: цифровая
+              подпись». Коротко: <InlineMath math="r" /> берется из{' '}
+              <InlineMath math="x" />-координаты одноразовой точки, построенной
+              по nonce <InlineMath math="k" />.
             </p>
           </section>
 
