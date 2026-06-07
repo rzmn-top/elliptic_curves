@@ -8,10 +8,10 @@ import {
   negateFiniteFieldPoint
 } from '../lib/finiteFieldCurve';
 
-const PARAMS = { p: 43, a: -7, b: 10 };
-const POINT_P: FiniteFieldPoint = { x: 11, y: 24 };
-const POINT_Q: FiniteFieldPoint = { x: 20, y: 42 };
-const TICKS = [0, 7, 14, 21, 28, 35, 42];
+const PARAMS = { p: 127, a: -1, b: 3 };
+const POINT_P: FiniteFieldPoint = { x: 16, y: 20 };
+const POINT_Q: FiniteFieldPoint = { x: 41, y: 120 };
+const TICKS = [0, 21, 42, 63, 84, 105, 126];
 const WIDTH = 560;
 const HEIGHT = 560;
 const GRID_SIZE = 430;
@@ -148,10 +148,10 @@ export function FiniteFieldAdditionPlot() {
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           preserveAspectRatio="xMidYMid meet"
         >
-          <title id="finite-field-addition-title">Сложение точек над F_43</title>
+          <title id="finite-field-addition-title">Сложение точек над F_127</title>
           <desc id="finite-field-addition-description">
-            Модульная прямая проходит через P и Q, пересекает кривую в -R,
-            затем вертикальный отрезок отражает -R в R.
+            Модульная прямая проходит через P = (16, 20) и Q = (41, 120),
+            пересекает кривую в -R, затем вертикальный отрезок отражает -R в R.
           </desc>
 
           <rect className="plot-background" x="0" y="0" width={WIDTH} height={HEIGHT} />
@@ -276,11 +276,14 @@ export function FiniteFieldAdditionPlot() {
         <p className="panel-label">Сложение</p>
         <h4>P + Q = R</h4>
         <p>
-          В примере <InlineMath math="P + Q = R" />. Над{' '}
-          <InlineMath math="\mathbb{F}_{43}" /> прямая задается сравнением{' '}
-          <InlineMath math="y \equiv mx + c \pmod{43}" />. Когда значение выходит
-          за границу поля, координата возвращается по модулю, поэтому одна
-          прямая выглядит как несколько отрезков.
+          Сложение точек для кривой{' '}
+          <InlineMath math="y^2 \equiv x^3 - x + 3 \pmod{127}" /> при{' '}
+          <InlineMath math="P=(16,20)" /> и <InlineMath math="Q=(41,120)" />.
+          Здесь <InlineMath math="P + Q = R" />. Над{' '}
+          <InlineMath math="\mathbb{F}_{127}" /> прямая задается сравнением{' '}
+          <InlineMath math="y \equiv mx + c \pmod{127}" />. Когда значение
+          выходит за границу поля, координата возвращается по модулю, поэтому
+          одна прямая выглядит как несколько отрезков.
         </p>
         <dl>
           <div>

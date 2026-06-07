@@ -136,6 +136,9 @@ describe('App', () => {
     expect(finiteFieldSection).toHaveTextContent(/остатков/i);
     expect(finiteFieldSection).toHaveTextContent(/простого p/i);
     expect(finiteFieldSection).toHaveTextContent(/обратный элемент/i);
+    expect(finiteFieldSection).toHaveTextContent(/floating-point/i);
+    expect(finiteFieldSection).toHaveTextContent(/ошибки precision/i);
+    expect(finiteFieldSection).toHaveTextContent(/точный целочисленный результат/i);
     expect(finiteFieldSection).toHaveTextContent(/конечную сетку точек/i);
     expect(finiteFieldSection).toHaveTextContent(/четырех простых модулей/i);
     expect(container.querySelector('.finite-field-readout')).not.toBeInTheDocument();
@@ -149,12 +152,12 @@ describe('App', () => {
     expect(container.querySelectorAll('.finite-field-symmetry-line[data-field-p="19"]')).toHaveLength(11);
     expect(screen.getByRole('heading', { name: 'Сложение на конечной сетке' })).toBeInTheDocument();
     expect(finiteFieldSection).toHaveTextContent(/одна и та же модульная прямая/i);
-    expect(finiteFieldSection).toHaveTextContent(/\(11, 24\)/i);
-    expect(finiteFieldSection).toHaveTextContent(/\(20, 42\)/i);
-    expect(finiteFieldSection).toHaveTextContent(/\(16, 34\)/i);
-    expect(finiteFieldSection).toHaveTextContent(/\(16, 9\)/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(16, 20\)/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(41, 120\)/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(86, 46\)/i);
+    expect(finiteFieldSection).toHaveTextContent(/\(86, 81\)/i);
     expect(screen.getByTestId('finite-field-addition-grid')).toBeInTheDocument();
-    expect(container.querySelectorAll('[data-testid="finite-field-addition-point"]')).toHaveLength(47);
+    expect(container.querySelectorAll('[data-testid="finite-field-addition-point"]')).toHaveLength(110);
     expect(container.querySelectorAll('[data-testid="finite-field-addition-line-segment"]').length).toBeGreaterThan(1);
     expect(screen.getByTestId('finite-field-addition-reflection')).toBeInTheDocument();
     expect(texAnnotations.some((text) => text.includes('\\mathbb{F}_p'))).toBe(true);
@@ -165,7 +168,108 @@ describe('App', () => {
     expect(texAnnotations.some((text) => text.includes('p \\in \\{19, 97, 127, 487\\}'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('P + Q = R'))).toBe(true);
     expect(texAnnotations.some((text) => text.includes('m &= (y_Q - y_P)(x_Q - x_P)^{-1} \\pmod p'))).toBe(true);
-    expect(texAnnotations.some((text) => text.includes('y \\equiv mx + c \\pmod{43}'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('y^2 \\equiv x^3 - x + 3 \\pmod{127}'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('y \\equiv mx + c \\pmod{127}'))).toBe(true);
+  });
+
+  it('renders the fifth part about subgroups and base points', () => {
+    const { container } = render(<App />);
+    const subgroupHeading = screen.getByRole('heading', { name: 'Подгруппы и базовая точка' });
+    const subgroupSection = subgroupHeading.closest('section') as HTMLElement;
+    const texAnnotations = Array.from(
+      container.querySelectorAll('annotation[encoding="application/x-tex"]')
+    ).map((node) => node.textContent ?? '');
+
+    expect(subgroupHeading).toHaveClass('part-title');
+    expect(subgroupSection).toHaveClass('full-width-section');
+    expect(subgroupSection.closest('.lesson-grid')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Кратные точки и циклическая подгруппа' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Порядок точки' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Теорема Лагранжа' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Поиск базовой точки' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Простой порядок кривой' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Дискретный логарифм' })).toBeInTheDocument();
+    expect(subgroupSection).toHaveTextContent(/циклическая подгруппа/i);
+    expect(subgroupSection).toHaveTextContent(/не было бы замкнуто/i);
+    expect(subgroupSection).toHaveTextContent(/обратный элемент для каждой точки/i);
+    expect(subgroupSection).toHaveTextContent(/минимальное положительное число/i);
+    expect(subgroupSection).toHaveTextContent(/Теорема Лагранжа/i);
+    expect(subgroupSection).toHaveTextContent(/кофактором/i);
+    expect(subgroupSection).toHaveTextContent(/семейства кривых с большим простым/i);
+    expect(subgroupSection).toHaveTextContent(/маленьким/i);
+    expect(subgroupSection).toHaveTextContent(/базовую точку/i);
+    expect(subgroupSection).toHaveTextContent(/дискретным логарифмом/i);
+    expect(subgroupSection).toHaveTextContent(/смежными классами/i);
+    expect(subgroupSection).toHaveTextContent(/маленькие подгруппы/i);
+    expect(subgroupSection).toHaveTextContent(/cofactor clearing/i);
+    expect(subgroupSection).toHaveTextContent(/остатки закрытого ключа/i);
+    expect(subgroupSection).toHaveTextContent(/Про закрытый ключ будет сказано позже/i);
+    expect(texAnnotations.some((text) => text.includes('kP = (k \\bmod 5)P'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('nP + mP = (n + m)P'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('h = N / n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('n(hP)=0'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('N=m|H|'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('G\\ne0'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('Q = kG'))).toBe(true);
+  });
+
+  it('renders the non-obvious cryptography questions from the shared dialog', () => {
+    const { container } = render(<App />);
+    const questionsHeading = screen.getByRole('heading', { name: 'Неочевидные вопросы для доклада' });
+    const questionsSection = questionsHeading.closest('section') as HTMLElement;
+    const texAnnotations = Array.from(
+      container.querySelectorAll('annotation[encoding="application/x-tex"]')
+    ).map((node) => node.textContent ?? '');
+
+    expect(questionsHeading).toHaveClass('part-title');
+    expect(questionsSection).toHaveClass('full-width-section');
+    expect(questionsSection.closest('.lesson-grid')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Почему в ECDH секрет у Алисы и Боба одинаковый?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Откуда берется r в ECDSA?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Почему GNFS работает для RSA, но не переносится на ECC?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Как RSA отличается от ECC?' })).toBeInTheDocument();
+    expect(questionsSection).toHaveTextContent(/ассоциативности/i);
+    expect(questionsSection).toHaveTextContent(/одноразовый случайный скаляр/i);
+    expect(questionsSection).toHaveTextContent(/факторные базы/i);
+    expect(questionsSection).toHaveTextContent(/гладкие числа/i);
+    expect(questionsSection).toHaveTextContent(/не на факторизации/i);
+    expect(container.querySelectorAll('.qa-block')).toHaveLength(4);
+    expect(texAnnotations.some((text) => text.includes('d_A(d_BG)=(d_Ad_B)G'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('r=x_P \\bmod n'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('ed \\equiv 1 \\pmod{\\varphi(N)}'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('Q=kG'))).toBe(true);
+  });
+
+  it('renders subgroup examples as compact tables without SVG visualizations', () => {
+    const { container } = render(<App />);
+
+    expect(screen.queryByTestId('cyclic-subgroup-grid')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('cyclic-subgroup-slider')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('base-point-search-grid')).not.toBeInTheDocument();
+
+    const multiples = container.querySelectorAll('[data-testid="cyclic-subgroup-multiple-row"]');
+    expect(multiples).toHaveLength(10);
+    expect(multiples[0]).toHaveTextContent('0');
+    expect(multiples[4]).toHaveTextContent('(3,91)');
+    expect(multiples[5]).toHaveTextContent('0');
+    expect(multiples[8]).toHaveTextContent('(80,87)');
+
+    const attempts = container.querySelectorAll('[data-testid="base-point-attempt-row"]');
+    const readout = container.querySelector('.base-point-readout') as HTMLElement;
+
+    expect(readout).toHaveTextContent('N');
+    expect(readout).toHaveTextContent('42');
+    expect(readout).toHaveTextContent('n');
+    expect(readout).toHaveTextContent('7');
+    expect(readout).toHaveTextContent('h');
+    expect(readout).toHaveTextContent('6');
+    expect(attempts).toHaveLength(2);
+    expect(attempts[0]).toHaveTextContent('P_1');
+    expect(attempts[0]).toHaveTextContent('(3,8)');
+    expect(attempts[0]).toHaveTextContent('0');
+    expect(attempts[1]).toHaveTextContent('P_2');
+    expect(attempts[1]).toHaveTextContent('(1,15)');
+    expect(attempts[1]).toHaveTextContent('(2,3)');
   });
 
   it('renders the geometric addition explanation and switches demo modes', () => {

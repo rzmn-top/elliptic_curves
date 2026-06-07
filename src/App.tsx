@@ -409,8 +409,12 @@ nP &= \sum_{i=1}^{n} P.
           <p>
             Вещественная кривая была геометрической моделью: на ней удобно видеть
             симметрию, прямые и касательные. Для криптографии нужна другая среда:
-            конечное множество точек и точная арифметика без округления. Поэтому
-            координаты переносят из <InlineMath math="\mathbb{R}" /> в конечное поле.
+            конечное множество точек и точная арифметика без округления.
+            Вычисления с вещественными числами в компьютере обычно идут через
+            floating-point значения, где возможны ошибки precision. Остатки по
+            модулю - это целые числа: сложение, умножение и обратные элементы
+            дают точный целочисленный результат. Поэтому координаты переносят из{' '}
+            <InlineMath math="\mathbb{R}" /> в конечное поле.
           </p>
         </section>
 
@@ -517,6 +521,327 @@ y_R &= m(x_P - x_R) - y_P \pmod p.
             <FiniteFieldAdditionPlot />
           </section>
         </section>
+      </section>
+
+      <section className="text-section full-width-section" aria-labelledby="subgroup-title">
+        <h2 className="part-title" id="subgroup-title">Подгруппы и базовая точка</h2>
+
+        <section className="article-subsection" aria-labelledby="cyclic-subgroup-title">
+          <h3 id="cyclic-subgroup-title">Кратные точки и циклическая подгруппа</h3>
+          <p>
+            Над <InlineMath math="\mathbb{F}_p" /> скалярное умножение означает ту же
+            идею повторного сложения, но все координаты и наклоны после каждого
+            шага приводятся по модулю <InlineMath math="p" />. Нейтральная точка{' '}
+            <InlineMath math="0" /> не имеет координат в сетке, но остается
+            частью группы: она нужна как результат сложения противоположных
+            точек и как элемент, который не меняет точку при сложении. Без{' '}
+            <InlineMath math="0" /> множество точек не было бы замкнуто и не
+            содержало бы обратный элемент для каждой точки.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+nP &= P + \dots + P,\\
+0P &= 0,\\
+P + 0 &= P,\\
+P + (-P) &= 0.
+\end{aligned}`}
+            />
+          </div>
+          <p>
+            Возьмем кривую <InlineMath math="y^2 \equiv x^3 + 2x + 3 \pmod{97}" />{' '}
+            и точку <InlineMath math="P=(3,6)" />. Последовательность кратных этой
+            точки не растет бесконечно: после <InlineMath math="4P" /> следующий
+            шаг возвращает нас в <InlineMath math="0" />. Поэтому порядок точки
+            равен <InlineMath math="5" />, а все кратные повторяют один цикл.
+            Это множество кратных называется циклической подгруппой, порожденной
+            точкой <InlineMath math="P" />.
+          </p>
+          <div className="formula-block">
+            <BlockMath math="kP = (k \bmod 5)P" />
+          </div>
+
+          <div className="subgroup-table-block">
+            <table className="subgroup-table">
+              <caption>Кратные точки для P=(3,6)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">k</th>
+                  <th scope="col">k mod 5</th>
+                  <th scope="col">kP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ['0', '0', '0'],
+                  ['1', '1', '(3,6)'],
+                  ['2', '2', '(80,10)'],
+                  ['3', '3', '(80,87)'],
+                  ['4', '4', '(3,91)'],
+                  ['5', '0', '0'],
+                  ['6', '1', '(3,6)'],
+                  ['7', '2', '(80,10)'],
+                  ['8', '3', '(80,87)'],
+                  ['9', '4', '(3,91)']
+                ].map(([scalar, reducedScalar, point]) => (
+                  <tr key={scalar} data-testid="cyclic-subgroup-multiple-row">
+                    <td>{scalar}</td>
+                    <td>{reducedScalar}</td>
+                    <td>{point}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="point-order-title">
+          <h3 id="point-order-title">Порядок точки</h3>
+          <p>
+            Порядок точки - это минимальное положительное число{' '}
+            <InlineMath math="n" />, для которого <InlineMath math="nP=0" />. До
+            этого момента все кратные остаются внутри той же группы, потому что
+            сумма двух кратных снова является кратным той же точки:{' '}
+            <InlineMath math="nP + mP = (n + m)P" />.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+\operatorname{ord}(P) &= \min\{n > 0 \mid nP = 0\},\\
+nP + mP &= (n + m)P.
+\end{aligned}`}
+            />
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="lagrange-title">
+          <h3 id="lagrange-title">Теорема Лагранжа</h3>
+          <p>
+            Для кривой <InlineMath math="y^2 = x^3 - x + 3" /> над{' '}
+            <InlineMath math="\mathbb{F}_{37}" /> полный порядок группы равен{' '}
+            <InlineMath math="N=42" />. Теорема Лагранжа говорит, что порядок любой
+            подгруппы делит порядок всей группы, поэтому возможные порядки точек
+            лежат среди делителей <InlineMath math="42" />: 1, 2, 3, 6, 7, 14, 21, 42.
+          </p>
+          <p>
+            Например, точка <InlineMath math="P=(2,3)" /> имеет порядок{' '}
+            <InlineMath math="7" />: первые шесть кратных конечны, а{' '}
+            <InlineMath math="7P=0" />. Для малых кривых порядок можно
+            найти перечислением точек; реальные параметры считают специальными
+            алгоритмами.
+          </p>
+          <div className="formula-block">
+            <BlockMath math="\operatorname{ord}(P) \mid \#E(\mathbb{F}_p)" />
+          </div>
+          <p>
+            Интуиция делимости такая: подгруппа <InlineMath math="H=\langle P\rangle" />{' '}
+            разбивает всю группу точек на непересекающиеся блоки одинакового
+            размера. Эти блоки называются смежными классами. Если блоков{' '}
+            <InlineMath math="m" />, то полный порядок группы равен{' '}
+            <InlineMath math="m|H|" />, поэтому <InlineMath math="|H|" /> обязан
+            делить <InlineMath math="N" />.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`E(\mathbb{F}_p)=H\cup(g_1+H)\cup(g_2+H)\cup\cdots,\qquad N=m|H|`}
+            />
+          </div>
+        </section>
+
+        <section className="article-subsection" aria-labelledby="base-point-title">
+          <h3 id="base-point-title">Поиск базовой точки</h3>
+          <p>
+            В криптографических параметрах выбирают большую подгруппу порядка{' '}
+            <InlineMath math="n" /> и базовую точку <InlineMath math="G" /> внутри
+            нее. Если полный порядок кривой равен <InlineMath math="N" />, то
+            отношение <InlineMath math="h = N / n" /> называется кофактором.
+            На практике обычно выбирают семейства кривых с большим простым{' '}
+            <InlineMath math="n" /> и маленьким <InlineMath math="h" />: тогда
+            проще подобрать точку, которая порождает подгруппу размера{' '}
+            <InlineMath math="n" />.
+          </p>
+          <div className="formula-block">
+            <BlockMath
+              math={String.raw`\begin{aligned}
+h &= N / n,\\
+n(hP)&=0
+\end{aligned}`}
+            />
+          </div>
+          <p>
+            Умножение кандидата на кофактор переводит его в выбранную подгруппу:
+            <InlineMath math="n(hP)=0" />.{' '}
+            Для примера с <InlineMath math="N=42" /> и <InlineMath math="n=7" />{' '}
+            получаем <InlineMath math="h=6" />. Кандидат{' '}
+            <InlineMath math="P_1=(3,8)" /> не подходит, потому что{' '}
+            <InlineMath math="6P_1=0" />. Кандидат <InlineMath math="P_2=(1,15)" />{' '}
+            дает <InlineMath math="G=6P_2=(2,3)" />, и эта точка имеет порядок 7.
+          </p>
+          <p>
+            Важно: из <InlineMath math="nG=0" /> следует только то, что порядок{' '}
+            <InlineMath math="G" /> делит <InlineMath math="n" />. Если{' '}
+            <InlineMath math="n" /> простое, вариантов всего два:{' '}
+            <InlineMath math="\operatorname{ord}(G)=1" /> или{' '}
+            <InlineMath math="\operatorname{ord}(G)=n" />. Поэтому проверка{' '}
+            <InlineMath math="G\ne0" /> превращает <InlineMath math="G=hP" /> в
+            базовую точку нужного порядка.
+          </p>
+          <p>
+            Кофактор полезен не только как отношение <InlineMath math="N/n" />.
+            Он показывает, есть ли вне рабочей подгруппы маленькие подгруппы.
+            В этом и состоит cofactor clearing: кандидата на базовую точку
+            умножают на <InlineMath math="h" /> и получают{' '}
+            <InlineMath math="G=hP" /> в большой подгруппе. В протоколах так же
+            очищают входную точку перед умножением на секретный скаляр: иначе
+            злоумышленник может подставить точку малого порядка и узнать остатки
+            закрытого ключа по малым делителям. Про закрытый ключ будет сказано
+            позже.
+          </p>
+
+          <div className="subgroup-table-block">
+            <dl className="base-point-readout" aria-label="Параметры поиска базовой точки">
+              <div>
+                <dt>N</dt>
+                <dd>42</dd>
+              </div>
+              <div>
+                <dt>n</dt>
+                <dd>7</dd>
+              </div>
+              <div>
+                <dt>h</dt>
+                <dd>6</dd>
+              </div>
+            </dl>
+            <table className="subgroup-table base-point-table">
+              <caption>Попытки получить G = hP</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Точка</th>
+                  <th scope="col">Кандидат</th>
+                  <th scope="col">hP</th>
+                  <th scope="col">Итог</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-testid="base-point-attempt-row">
+                  <td>P_1</td>
+                  <td>(3,8)</td>
+                  <td>6P_1 = 0</td>
+                  <td>отказ</td>
+                </tr>
+                <tr data-testid="base-point-attempt-row">
+                  <td>P_2</td>
+                  <td>(1,15)</td>
+                  <td>6P_2 = (2,3)</td>
+                  <td>успех</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="article-subsection subgroup-takeaway" aria-labelledby="ecdlp-title">
+          <h3 id="ecdlp-title">Дискретный логарифм</h3>
+          <p>
+            После выбора базовой точки рабочая операция выглядит как{' '}
+            <InlineMath math="Q = kG" />. По известным <InlineMath math="k" /> и{' '}
+            <InlineMath math="G" /> точку <InlineMath math="Q" /> легко получить
+            через double-and-add. Обратная задача - восстановить{' '}
+            <InlineMath math="k" /> по <InlineMath math="G" /> и{' '}
+            <InlineMath math="Q" /> - называется дискретным логарифмом на
+            эллиптической кривой и именно она должна оставаться трудной.
+          </p>
+        </section>
+      </section>
+
+      <section className="text-section full-width-section" aria-labelledby="crypto-questions-title">
+        <h2 className="part-title" id="crypto-questions-title">Неочевидные вопросы для доклада</h2>
+        <p className="lead compact-lead">
+          Эти вопросы стоит проговорить отдельно: они связывают математику
+          кривой с ECDH, ECDSA и сравнением с RSA.
+        </p>
+
+        <div className="qa-grid">
+          <section className="qa-block" aria-labelledby="ecdh-question-title">
+            <h3 id="ecdh-question-title">Почему в ECDH секрет у Алисы и Боба одинаковый?</h3>
+            <p>
+              Алиса публикует <InlineMath math="H_A=d_AG" />, Боб публикует{' '}
+              <InlineMath math="H_B=d_BG" />. Затем Алиса считает{' '}
+              <InlineMath math="S_A=d_AH_B" />, а Боб -{' '}
+              <InlineMath math="S_B=d_BH_A" />.
+            </p>
+            <div className="formula-block">
+              <BlockMath
+                math={String.raw`d_A(d_BG)=(d_Ad_B)G=(d_Bd_A)G=d_B(d_AG)`}
+              />
+            </div>
+            <p>
+              Равенство держится на ассоциативности скалярного умножения{' '}
+              <InlineMath math="a(bG)=(ab)G" /> и коммутативности обычного
+              умножения целых чисел. Наблюдатель видит{' '}
+              <InlineMath math="G" />, <InlineMath math="H_A" /> и{' '}
+              <InlineMath math="H_B" />, но для получения секрета должен решить
+              ECDLP и восстановить один из приватных скаляров.
+            </p>
+          </section>
+
+          <section className="qa-block" aria-labelledby="ecdsa-r-question-title">
+            <h3 id="ecdsa-r-question-title">Откуда берется r в ECDSA?</h3>
+            <p>
+              При подписи выбирают одноразовый случайный скаляр{' '}
+              <InlineMath math="k" /> и строят точку{' '}
+              <InlineMath math="P=kG=(x_P,y_P)" />. Значение{' '}
+              <InlineMath math="r" /> - это компактный отпечаток этой точки:
+            </p>
+            <div className="formula-block">
+              <BlockMath math="r=x_P \bmod n,\qquad s=k^{-1}(z+rd_A)\bmod n" />
+            </div>
+            <p>
+              Проверяющий восстанавливает точку из открытого ключа и подписи,
+              затем снова берет ее <InlineMath math="x" />-координату по модулю{' '}
+              <InlineMath math="n" />. Поэтому <InlineMath math="r" /> связывает
+              сообщение, одноразовый <InlineMath math="k" /> и секретный ключ{' '}
+              <InlineMath math="d_A" />.
+            </p>
+          </section>
+
+          <section className="qa-block" aria-labelledby="gnfs-question-title">
+            <h3 id="gnfs-question-title">Почему GNFS работает для RSA, но не переносится на ECC?</h3>
+            <p>
+              RSA опирается на факторизацию <InlineMath math="N=pq" />. Для
+              обычных целых чисел есть простые множители, гладкие числа,
+              факторные базы и решето. Эти структуры позволяют GNFS собрать
+              много линейных соотношений и найти разложение.
+            </p>
+            <p>
+              В группе точек <InlineMath math="E(\mathbb{F}_q)" /> элемент - это
+              точка, а операция - сложение точек. У случайной точки нет полезного
+              аналога разложения на маленькие простые множители, поэтому
+              индекс-калькулус и GNFS не дают такой же субэкспоненциальной атаки
+              на ECDLP.
+            </p>
+          </section>
+
+          <section className="qa-block" aria-labelledby="rsa-question-title">
+            <h3 id="rsa-question-title">Как RSA отличается от ECC?</h3>
+            <p>
+              В RSA легко перемножить два больших простых числа, но трудно по{' '}
+              <InlineMath math="N=pq" /> восстановить <InlineMath math="p" /> и{' '}
+              <InlineMath math="q" />. Открытый и закрытый показатели связаны
+              сравнением:
+            </p>
+            <div className="formula-block">
+              <BlockMath math="ed \equiv 1 \pmod{\varphi(N)},\qquad \varphi(N)=(p-1)(q-1)" />
+            </div>
+            <p>
+              Шифрование или проверка подписи - это возведение в степень по
+              модулю <InlineMath math="N" />. В ECC базовая операция другая:{' '}
+              <InlineMath math="Q=kG" />. Безопасность строится не на
+              факторизации, а на трудности восстановить скаляр по точкам.
+            </p>
+          </section>
+        </div>
       </section>
     </main>
   );

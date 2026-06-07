@@ -158,6 +158,31 @@ export function addFiniteFieldCurvePoints(
   return { x, y };
 }
 
+export function multiplyFiniteFieldCurvePoint(
+  params: FiniteFieldCurveParams,
+  scalar: number,
+  point: FiniteFieldGroupPoint
+): FiniteFieldGroupPoint {
+  if (!Number.isInteger(scalar) || scalar < 0) {
+    throw new Error('Scalar multiplication expects a non-negative integer scalar.');
+  }
+
+  let result: FiniteFieldGroupPoint = FINITE_FIELD_POINT_AT_INFINITY;
+  let addend = point;
+  let remainingScalar = scalar;
+
+  while (remainingScalar > 0) {
+    if (remainingScalar % 2 === 1) {
+      result = addFiniteFieldCurvePoints(params, result, addend);
+    }
+
+    addend = addFiniteFieldCurvePoints(params, addend, addend);
+    remainingScalar = Math.floor(remainingScalar / 2);
+  }
+
+  return result;
+}
+
 export function enumerateFiniteFieldCurvePoints(params: FiniteFieldCurveParams): FiniteFieldPoint[] {
   if (!isPrime(params.p)) {
     throw new Error('Elliptic curves over F_p require p to be prime.');
@@ -176,4 +201,126 @@ export function enumerateFiniteFieldCurvePoints(params: FiniteFieldCurveParams):
   }
 
   return points;
+}
+
+export function getFiniteFieldCurveOrder(params: FiniteFieldCurveParams): number {
+  return enumerateFiniteFieldCurvePoints(params).length + 1;
+}
+
+export function getIntegerDivisors(value: number): number[] {
+  if (!Number.isInteger(value) || value <= 0) {
+    throw new Error('Integer divisors expect a positive integer.');
+  }
+
+  const smallDivisors: number[] = [];
+  const largeDivisors: number[] = [];
+
+  for (let divisor = 1; divisor * divisor <= value; divisor += 1) {
+    if (value % divisor === 0) {
+      smallDivisors.push(divisor);
+
+      if (divisor !== value / divisor) {
+        largeDivisors.push(value / divisor);
+      }
+    }
+  }
+
+  return [...smallDivisors, ...largeDivisors.reverse()];
+}
+
+export function isFiniteFieldCurvePoint(
+  params: FiniteFieldCurveParams,
+  point: FiniteFieldGroupPoint
+): boolean {
+  if (isFiniteFieldPointAtInfinity(point)) {
+    return true;
+  }
+
+  return (
+    Number.isInteger(point.x) &&
+    Number.isInteger(point.y) &&
+    point.x >= 0 &&
+    point.x < params.p &&
+    point.y >= 0 &&
+    point.y < params.p &&
+    normalizeModulo(point.y ** 2, params.p) === evaluateFiniteFieldRightSide(point.x, params)
+  );
+}
+
+export function getFiniteFieldPointOrder(
+  params: FiniteFieldCurveParams,
+  point: FiniteFieldGroupPoint
+): number {
+  if (!isFiniteFieldCurvePoint(params, point)) {
+    throw new Error('Point order expects a point on the finite-field curve.');
+  }
+
+  if (isFiniteFieldPointAtInfinity(point)) {
+    return 1;
+  }
+
+  const curveOrder = getFiniteFieldCurveOrder(params);
+
+  for (const divisor of getIntegerDivisors(curveOrder)) {
+    if (isFiniteFieldPointAtInfinity(multiplyFiniteFieldCurvePoint(params, divisor, point))) {
+      return divisor;
+    }
+  }
+
+  throw new Error('Could not determine point order.');
+}
+
+export function createFiniteFieldSubgroup(
+  params: FiniteFieldCurveParams,
+  generator: FiniteFieldGroupPoint
+): FiniteFieldGroupPoint[] {
+  const pointOrder = getFiniteFieldPointOrder(params, generator);
+
+  return Array.from({ length: pointOrder }, (_, scalar) =>
+    multiplyFiniteFieldCurvePoint(params, scalar, generator)
+  );
+}
+
+export type DerivedFiniteFieldGenerator = {
+  curveOrder: number;
+  subgroupOrder: number;
+  cofactor: number;
+  candidate: FiniteFieldPoint;
+  generator: FiniteFieldGroupPoint;
+  accepted: boolean;
+};
+
+export function deriveFiniteFieldGenerator(
+  params: FiniteFieldCurveParams,
+  subgroupOrder: number,
+  candidate: FiniteFieldPoint
+): DerivedFiniteFieldGenerator {
+  if (!Number.isInteger(subgroupOrder) || subgroupOrder <= 0) {
+    throw new Error('Subgroup order must be a positive integer.');
+  }
+
+  if (!isFiniteFieldCurvePoint(params, candidate)) {
+    throw new Error('Generator derivation expects a candidate on the finite-field curve.');
+  }
+
+  const curveOrder = getFiniteFieldCurveOrder(params);
+
+  if (curveOrder % subgroupOrder !== 0) {
+    throw new Error('Subgroup order must divide the finite-field curve order.');
+  }
+
+  const cofactor = curveOrder / subgroupOrder;
+  const generator = multiplyFiniteFieldCurvePoint(params, cofactor, candidate);
+  const accepted =
+    !isFiniteFieldPointAtInfinity(generator) &&
+    isFiniteFieldPointAtInfinity(multiplyFiniteFieldCurvePoint(params, subgroupOrder, generator));
+
+  return {
+    curveOrder,
+    subgroupOrder,
+    cofactor,
+    candidate,
+    generator,
+    accepted
+  };
 }
