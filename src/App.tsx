@@ -1060,6 +1060,111 @@ z &= 4,\qquad k=2.
         </section>
       </section>
 
+      <section className="text-section full-width-section" aria-labelledby="ecc-rsa-title">
+        <h2 className="part-title" id="ecc-rsa-title">ECC и RSA: почему ключи ECC меньше</h2>
+        <p className="lead compact-lead">
+          RSA и ECDSA строят асимметрию на разных математических задачах. Поэтому
+          длины ключей нельзя сравнивать напрямую: нужно сравнивать трудность
+          восстановления закрытого ключа.
+        </p>
+
+        <div className="attack-comparison-grid">
+          <section className="attack-block" aria-labelledby="rsa-attack-title">
+            <h3 id="rsa-attack-title">RSA</h3>
+            <p>
+              Закрытый ключ RSA можно восстановить, если разложить модуль на два
+              простых множителя. Зная <InlineMath math="p" /> и{' '}
+              <InlineMath math="q" />, можно вычислить <InlineMath math="\varphi(N)" />{' '}
+              и затем закрытый показатель <InlineMath math="d" />.
+            </p>
+            <div className="formula-block small-formula">
+              <BlockMath math="N=pq" />
+            </div>
+            <p>Наивный перебор делителей растет как:</p>
+            <div className="formula-block small-formula">
+              <BlockMath math="O(\sqrt{N})" />
+            </div>
+            <p>
+              Лучшие классические атаки используют факторизацию, например GNFS,
+              и работают субэкспоненциально:
+            </p>
+            <div className="formula-block small-formula">
+              <BlockMath
+                math={String.raw`\exp\left(O\left((\ln N)^{1/3}(\ln\ln N)^{2/3}\right)\right)`}
+              />
+            </div>
+          </section>
+
+          <section className="attack-block" aria-labelledby="ecdsa-attack-title">
+            <h3 id="ecdsa-attack-title">ECDSA / ECC</h3>
+            <p>
+              Закрытый ключ ECDSA - это скаляр <InlineMath math="d" /> в
+              уравнении открытого ключа. Чтобы найти его по{' '}
+              <InlineMath math="G" /> и <InlineMath math="Q" />, нужно решить
+              дискретный логарифм на эллиптической кривой.
+            </p>
+            <div className="formula-block small-formula">
+              <BlockMath math="Q=dG" />
+            </div>
+            <p>Наивный перебор всех скаляров растет как:</p>
+            <div className="formula-block small-formula">
+              <BlockMath math="O(n)" />
+            </div>
+            <p>
+              Лучшие универсальные классические атаки на ECDLP, например
+              baby-step giant-step и Pollard rho, имеют порядок:
+            </p>
+            <div className="formula-block small-formula">
+              <BlockMath math="O(\sqrt{n})" />
+            </div>
+          </section>
+        </div>
+
+        <section className="article-subsection" aria-labelledby="key-size-comparison-title">
+          <h3 id="key-size-comparison-title">Сравнение размеров ключей</h3>
+          <p>
+            Практический результат этого различия виден в учебном сравнении
+            классической стойкости: например, RSA-3072 примерно соответствует
+            ECC-256.
+          </p>
+          <div className="subgroup-table-block key-size-table-block">
+            <table className="subgroup-table key-size-table">
+              <caption>Сопоставимые уровни классической стойкости</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Размер ключа RSA, биты</th>
+                  <th scope="col">Размер ключа ECC, биты</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ['1024', '160'],
+                  ['2048', '224'],
+                  ['3072', '256'],
+                  ['7680', '384'],
+                  ['15360', '521']
+                ].map(([rsaBits, eccBits]) => (
+                  <tr key={rsaBits} data-testid="rsa-ecc-key-size-row">
+                    <td>{rsaBits}</td>
+                    <td>{eccBits}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="article-subsection ecc-rsa-takeaway" aria-labelledby="ecc-rsa-takeaway-title">
+          <h3 id="ecc-rsa-takeaway-title">Вывод</h3>
+          <p>
+            ECC дает сопоставимый классический уровень защиты при намного меньшем
+            размере ключа. Поэтому ECDSA удобнее для TLS, мобильных устройств и
+            систем, где важны трафик, память и скорость. Но ни RSA, ни ECDSA не
+            являются постквантовыми схемами.
+          </p>
+        </section>
+      </section>
+
       <section className="text-section full-width-section" aria-labelledby="crypto-questions-title">
         <h2 className="part-title" id="crypto-questions-title">Неочевидные вопросы для доклада</h2>
         <p className="lead compact-lead">

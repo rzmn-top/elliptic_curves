@@ -288,6 +288,46 @@ describe('App', () => {
     expect(verificationRow).toHaveTextContent(/v=2/);
   });
 
+  it('renders the ECC and RSA comparison slide with attack costs and key sizes', () => {
+    const { container } = render(<App />);
+    const comparisonHeading = screen.getByRole('heading', {
+      name: 'ECC и RSA: почему ключи ECC меньше'
+    });
+    const comparisonSection = comparisonHeading.closest('section') as HTMLElement;
+    const texAnnotations = Array.from(
+      comparisonSection.querySelectorAll('annotation[encoding="application/x-tex"]')
+    ).map((node) => node.textContent ?? '');
+    const keyRows = comparisonSection.querySelectorAll('[data-testid="rsa-ecc-key-size-row"]');
+
+    expect(comparisonHeading).toHaveClass('part-title');
+    expect(comparisonSection).toHaveClass('full-width-section');
+    expect(comparisonSection.closest('.lesson-grid')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'RSA' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ECDSA / ECC' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Сравнение размеров ключей' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Вывод' })).toBeInTheDocument();
+    expect(comparisonSection).toHaveTextContent(/разложить модуль/i);
+    expect(comparisonSection).toHaveTextContent(/GNFS/i);
+    expect(comparisonSection).toHaveTextContent(/дискретный логарифм/i);
+    expect(comparisonSection).toHaveTextContent(/baby-step giant-step/i);
+    expect(comparisonSection).toHaveTextContent(/Pollard rho/i);
+    expect(comparisonSection).toHaveTextContent(/RSA-3072 примерно соответствует\s+ECC-256/i);
+    expect(comparisonSection).toHaveTextContent(/не являются постквантовыми схемами/i);
+    expect(keyRows).toHaveLength(5);
+    expect(keyRows[0]).toHaveTextContent('1024');
+    expect(keyRows[0]).toHaveTextContent('160');
+    expect(keyRows[2]).toHaveTextContent('3072');
+    expect(keyRows[2]).toHaveTextContent('256');
+    expect(keyRows[4]).toHaveTextContent('15360');
+    expect(keyRows[4]).toHaveTextContent('521');
+    expect(texAnnotations.some((text) => text.includes('N=pq'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('O(\\sqrt{N})'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('\\exp\\left(O\\left((\\ln N)^{1/3}'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('Q=dG'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('O(n)'))).toBe(true);
+    expect(texAnnotations.some((text) => text.includes('O(\\sqrt{n})'))).toBe(true);
+  });
+
   it('renders the non-obvious cryptography questions from the shared dialog', () => {
     const { container } = render(<App />);
     const questionsHeading = screen.getByRole('heading', { name: 'Неочевидные вопросы для доклада' });
